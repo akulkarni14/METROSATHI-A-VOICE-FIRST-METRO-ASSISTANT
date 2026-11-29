@@ -1,16 +1,18 @@
 import asyncio
 import os
 import secrets
+import subprocess
 import time
 from pathlib import Path
 from typing import Literal
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from .conversation import Session
 from .network import NETWORK, TIMETABLES, DATA_DIR
 from .voice import transcribe
+from .tts import synthesize
 
 app=FastAPI(title='MetroSathi',version='1.0.0')
 # Single-process demo sessions expire after 60 minutes. Never store raw recordings.
@@ -28,6 +30,10 @@ class Turn(BaseModel):
     origin: str | None=None
     destination: str | None=None
     station: str | None=None
+
+class SpeechOutput(BaseModel):
+    language: Literal['en','hi','mr']
+    text: str=Field(min_length=1,max_length=2000)
 
 def get_session(sid):
     item=sessions.get(sid)
@@ -67,7 +73,15 @@ def timetable_pdf(line: Literal['orange','aqua']):
     return FileResponse(root/name,media_type='application/pdf',filename=name)
 
 @app.get('/api/voice/capabilities')
-def capabilities(): return {'server_transcription':True,'default':'server','requires_api_key':False,'raw_audio_retained':False}
+def capabilities(): return {'server_transcription':True,'server_speech':True,'default':'server','requires_api_key':False,'raw_audio_retained':False}
+
+@app.post('/api/tts')
+async def speech_output(payload: SpeechOutput):
+    try:
+        audio = await asyncio.to_thread(synthesize, payload.text, payload.language)
+    except (RuntimeError, subprocess.TimeoutExpired):
+        raise HTTPException(503,'speech_unavailable') from None
+    return Response(audio,media_type='audio/wav',headers={'Cache-Control':'no-store'})
 
 @app.post('/api/sessions')
 def create(payload: CreateSession):

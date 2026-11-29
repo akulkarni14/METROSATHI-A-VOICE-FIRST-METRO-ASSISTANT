@@ -14,6 +14,8 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
  const silenceTimer=useRef<ReturnType<typeof setInterval>|null>(null);
  const audioContext=useRef<AudioContext|null>(null);
  const request=useRef<AbortController|null>(null);
+ const playbackContext=useRef<AudioContext|null>(null);
+ const playbackSource=useRef<AudioBufferSourceNode|null>(null);
  const epoch=useRef(0);
  const listening=useRef(false);
  const transcriptHandler=useRef(onTranscript);transcriptHandler.current=onTranscript;
@@ -23,31 +25,52 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
    silenceTimer.current=null;
    void audioContext.current?.close().catch(()=>{});audioContext.current=null;
  }
+ function stopPlayback(){
+   const source=playbackSource.current;
+   if(source){source.onended=null;source.stop();source.disconnect();playbackSource.current=null}
+   window.speechSynthesis?.cancel();
+ }
+ function unlockPlayback(){
+   try{
+     const context=playbackContext.current||new AudioContext();
+     playbackContext.current=context;
+     if(context.state==='suspended')void context.resume();
+   }catch{/* Text guidance remains available when Web Audio is unavailable. */}
+ }
  function stop(){
-   clearMeter();request.current?.abort();request.current=null;
+   clearMeter();stopPlayback();request.current?.abort();request.current=null;
    epoch.current++; listening.current=false;rec.current?.abort();rec.current=null;
    if(recorder.current?.state==='recording'){recorder.current.onstop=null;recorder.current.stop()}
    stream.current?.getTracks().forEach(track=>track.stop());stream.current=null;
    if(timer.current)clearTimeout(timer.current);
-   window.speechSynthesis?.cancel();setStatus('ready');
+   setStatus('ready');
  }
  useEffect(()=>{stop();setNotice('');return stop},[lang,sid]);
- function speak(text:string){
+ async function speak(text:string){
    if(muted)return;
-   const synth=window.speechSynthesis;
-   if(!synth){setNotice(t.voiceMissing);return}
-   synth.cancel();
-   const voices=synth.getVoices();
-   const voice=voices.find(v=>v.lang.toLowerCase().startsWith(lang));
-   if(!voice){setNotice(t.voiceMissing);return}
-   const u=new SpeechSynthesisUtterance(text);u.lang=lang+'-IN';u.voice=voice;u.rate=.98;
+   // Resume Web Audio while this may still be a direct user gesture. Audio that
+   // arrives after the TTS request can then play without the browser blocking it.
+   unlockPlayback();
    const current=epoch.current;
-   u.onstart=()=>{if(current===epoch.current)setStatus('speaking')};
-   u.onend=()=>{if(current===epoch.current)setStatus('ready')};
-   u.onerror=()=>{if(current===epoch.current)setStatus('ready')};synth.speak(u);
+   stopPlayback();setNotice('');setStatus('speaking');
+   try{
+     const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang,text})});
+     if(!response.ok)throw new Error('speech_unavailable');
+     const bytes=await response.arrayBuffer();
+     if(current!==epoch.current)return;
+     const context=playbackContext.current||new AudioContext();
+     playbackContext.current=context;
+     if(context.state==='suspended')await context.resume();
+     const buffer=await context.decodeAudioData(bytes);
+     if(current!==epoch.current)return;
+     const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);playbackSource.current=source;
+     source.onended=()=>{if(playbackSource.current===source)playbackSource.current=null;if(current===epoch.current)setStatus('ready')};
+     source.start();
+   }catch{if(current===epoch.current){setNotice('Voice playback could not start. Tap Listen again.');setStatus('ready')}}
  }
  async function toggle(){
    setNotice('');
+   unlockPlayback();
    if(listening.current){
      if(recorder.current?.state==='recording')recorder.current.stop();else if(rec.current)rec.current.stop();else stop();
      return;
@@ -110,5 +133,5 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
      }catch(e){if(current!==epoch.current)return;listening.current=false;setNotice(e instanceof DOMException&&e.name==='NotAllowedError'?t.micDenied:t.unsupported);setStatus('error');stream.current?.getTracks().forEach(track=>track.stop())}
    }
  }
- return {status,notice,muted,provider,setProvider:(p:string)=>{stop();setProvider(p)},toggle,stop,speak,toggleMute:()=>{window.speechSynthesis?.cancel();setMuted(!muted);setStatus('ready')}};
+ return {status,notice,muted,provider,setProvider:(p:string)=>{stop();setProvider(p)},toggle,stop,speak,unlock:unlockPlayback,toggleMute:()=>{stopPlayback();setMuted(!muted);setStatus('ready')}};
 }

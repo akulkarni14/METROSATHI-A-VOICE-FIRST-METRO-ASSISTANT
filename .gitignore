@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 *.log
 *.tsbuildinfo
+errors.txt
+prompt.txt

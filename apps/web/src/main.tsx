@@ -20,13 +20,13 @@ function App(){
  useEffect(()=>{document.documentElement.lang=lang},[lang]);
  useEffect(()=>{if(sid&&session)speech.speak(session.message)},[sid]);
  async function start(){
-  setBusy(true);setError('');speech.stop();
+  speech.unlock();setBusy(true);setError('');speech.stop();
   try{const s=await api<Snapshot>('/sessions',{language:lang});setSid(s.id!);setSession(s);setStarted(true);setFrom('');setTo('');setHeard('')}
   catch{setError(t.networkError)}finally{setBusy(false)}
  }
  async function send(payload:Turn){
   if(!sid||lock.current)return;
-  lock.current=true;setBusy(true);setError('');speech.stop();
+  speech.unlock();lock.current=true;setBusy(true);setError('');speech.stop();
   try{const next=await api<Snapshot>(`/sessions/${sid}/turn`,{...payload,language:lang});setSession(next);setFrom(next.origin||'');setTo(next.destination||'');speech.speak(next.message)}
   catch(e){setError(e instanceof Error&&e.message==='session_expired'?t.sessionExpired:t.networkError)}
   finally{lock.current=false;setBusy(false)}

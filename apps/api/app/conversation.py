@@ -13,6 +13,24 @@ BOOK = {'book','book ticket','book a ticket','book demo','book demo ticket','tic
 # transliterated values and keep Hindi/Marathi speech-to-text usable.
 YES |= {'हाँ', 'हां', 'हो', 'होय', 'बरोबर', 'सही', 'पुष्टि', 'हो बरोबर आहे'}
 NO |= {'नहीं', 'नाही', 'रद्द', 'रद्द करा', 'मत करो'}
+YES_PATTERN = re.compile(r'(?:yes(?: please| correct)?|okay|ok|haan(?: ji)?|ha(?: ji)?|ho(?:y)?|barobar|हो(?:य| ना| बरोबर आहे)?|हाँ(?: जी| सही है)?|हां(?: जी| सही है)?|बरोबर|सही(?: है)?|पुष्टि(?: करें)?)')
+
+# Keep native-script confirmations as Unicode escapes. This avoids editor/code-page
+# corruption when the service is built on Windows and lets Marathi “हो” confirm.
+YES.update({
+    '\u0939\u094b', '\u0939\u094b\u092f', '\u0939\u094b \u0928\u093e',
+    '\u0939\u094b \u092c\u0930\u094b\u092c\u0930 \u0906\u0939\u0947',
+    '\u092c\u0930\u094b\u092c\u0930',
+    '\u0939\u093e\u0901', '\u0939\u093e\u0902', '\u0939\u093e\u0901 \u091c\u0940',
+    '\u0939\u093e\u0901 \u0938\u0939\u0940 \u0939\u0948', '\u0938\u0939\u0940',
+    '\u0938\u0939\u0940 \u0939\u0948',
+})
+YES_PATTERN = re.compile(
+    r'(?:yes(?: please| correct)?|okay|ok|haan(?: ji)?|ha(?: ji)?|ho(?:y)?|barobar|'
+    r'\u0939\u094b(?:\u092f|\s+\u0928\u093e|\s+\u092c\u0930\u094b\u092c\u0930\s+\u0906\u0939\u0947)?|'
+    r'\u0939\u093e(?:\u0901|\u0902)(?:\s+\u091c\u0940|\s+\u0938\u0939\u0940\s+\u0939\u0948)?|'
+    r'\u092c\u0930\u094b\u092c\u0930|\u0938\u0939\u0940(?:\s+\u0939\u0948)?)'
+)
 
 @dataclass
 class Session:
@@ -75,7 +93,7 @@ class Session:
             slot=self.pending_slot
             self.invalidate(); setattr(self,slot,payload.station); self.pending_slot=None
             self.prompt(); return self.snapshot()
-        if action in ('confirm','confirm_booking') or text in YES:
+        if action in ('confirm','confirm_booking') or text in YES or YES_PATTERN.fullmatch(text):
             if self.state == 'confirm_stations' and action != 'confirm_booking':
                 self.journey=route(self.origin,self.destination); self.state='route_ready'; self.describe()
             elif self.state == 'confirm_booking':

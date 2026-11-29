@@ -65,6 +65,15 @@ def test_negative_never_confirms():
     s=Session();run(s,action='select',origin='sitabuldi',destination='airport')
     assert run(s,text='not okay')['route'] is None
 
+@pytest.mark.parametrize('language,text',[
+    ('en','haan ji'), ('hi','हाँ जी'), ('hi','हाँ सही है'),
+    ('mr','\u0939\u094b'), ('mr','\u0939\u094b\u092f'), ('mr','\u0939\u094b \u092c\u0930\u094b\u092c\u0930 \u0906\u0939\u0947'),
+])
+def test_spoken_confirmation_variants(language,text):
+    s=Session(language=language)
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    assert run(s,text=text)['state']=='route_ready'
+
 def test_reverse_missing_and_fuzzy():
     s=Session();out=run(s,text='to Airport South from Sitabuldi')
     assert out['origin']=='sitabuldi' and out['destination']=='airport-south'
@@ -109,3 +118,11 @@ def test_server_transcription_without_key(monkeypatch):
         response = c.post(f'/api/sessions/{sid}/transcribe',content=b'a'*100,headers={'content-type':'audio/webm'})
         assert response.status_code == 200
         assert response.json()['text'] == 'Sitabuldi to Airport'
+
+def test_server_speech_without_key(monkeypatch):
+    monkeypatch.setattr('app.main.synthesize',lambda text, language:b'RIFF' + b'\0'*64)
+    with TestClient(app) as c:
+        response=c.post('/api/tts',json={'language':'mr','text':'नमस्कार'})
+        assert response.status_code==200
+        assert response.headers['content-type']=='audio/wav'
+        assert response.content.startswith(b'RIFF')
