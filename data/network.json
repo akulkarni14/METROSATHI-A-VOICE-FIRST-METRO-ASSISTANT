@@ -1,0 +1,752 @@
+{
+  "schema_version": 1,
+  "source": {
+    "file": "nagpur_metro_stations_multilingual.xlsx",
+    "sha256": "334af70cc2d557e4d85cb3fe12403a36a6024b77677ec275ec62ff8ec05ef177",
+    "network_source": "https://www.metrorailnagpur.com/nagpur-metro-passenger-services/route-map",
+    "network_checked_on": "2026-11-29",
+    "status": "source_checked",
+    "scope": "Published station order, not live operating status"
+  },
+  "stations": [
+    {
+      "id": "automotive-square",
+      "names": {
+        "en": "Automotive Square",
+        "mr": "ऑटोमोटिव चौक",
+        "hi": "ऑटोमोटिव चौक"
+      },
+      "aliases": [
+        "Automotive Square",
+        "automotive",
+        "automotive chowk",
+        "ऑटोमोटिव",
+        "ऑटोमोटिव चौक",
+        "ऑटोमोटिव्ह चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "nari-road",
+      "names": {
+        "en": "Nari Road",
+        "mr": "नारी रोड",
+        "hi": "नारी रोड"
+      },
+      "aliases": [
+        "Nari Road",
+        "nari",
+        "नारी",
+        "नारी रोड"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "indora-square",
+      "names": {
+        "en": "Indora Square",
+        "mr": "इंदोरा चौक",
+        "hi": "इंदोरा चौक"
+      },
+      "aliases": [
+        "Indora Square",
+        "indora",
+        "indora chowk",
+        "इंदोरा",
+        "इंदोरा चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "kadbi-square",
+      "names": {
+        "en": "Kadbi Square",
+        "mr": "कडबी चौक",
+        "hi": "कड़बी चौक"
+      },
+      "aliases": [
+        "Kadbi Square",
+        "Kadvi Chowk",
+        "kadvi",
+        "कडबी चौक",
+        "कडवी",
+        "कडवी चौक",
+        "कड़बी चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "gaddi-godam-square",
+      "names": {
+        "en": "Gaddi Godam Square",
+        "mr": "गड्डी गोदाम चौक",
+        "hi": "गड्डी गोदाम चौक"
+      },
+      "aliases": [
+        "Gaddi Godam Square",
+        "gaddi godam",
+        "gaddigodam",
+        "गड्डी गोदाम चौक",
+        "गड्डीगोदाम",
+        "गड्डीगोदाम चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "kasturchand-park",
+      "names": {
+        "en": "Kasturchand Park",
+        "mr": "कस्तुरचंद पार्क",
+        "hi": "कस्तूरचंद पार्क"
+      },
+      "aliases": [
+        "Kasturchand Park",
+        "kasturchand",
+        "kp",
+        "कस्तुरचंद पार्क",
+        "कस्तूरचंद",
+        "कस्तूरचंद पार्क"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "zero-mile-freedom-park",
+      "names": {
+        "en": "Zero Mile Freedom Park",
+        "mr": "झिरो माइल फ्रीडम पार्क",
+        "hi": "जीरो माइल फ्रीडम पार्क"
+      },
+      "aliases": [
+        "Zero Mile Freedom Park",
+        "freedom park",
+        "zero mile",
+        "जीरो माइल",
+        "जीरो माइल फ्रीडम पार्क",
+        "झिरो माइल",
+        "झिरो माइल फ्रीडम पार्क",
+        "झीरो माइल",
+        "झीरो माइल फ्रीडम पार्क"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "sitabuldi",
+      "names": {
+        "en": "Sitabuldi",
+        "mr": "सीताबर्डी",
+        "hi": "सीताबर्डी"
+      },
+      "aliases": [
+        "Sitabuldi",
+        "buldi",
+        "sitabuldi interchange",
+        "बर्डी",
+        "सिताबर्डी",
+        "सीताबर्डी"
+      ],
+      "lines": [
+        "orange",
+        "aqua"
+      ]
+    },
+    {
+      "id": "congress-nagar",
+      "names": {
+        "en": "Congress Nagar",
+        "mr": "काँग्रेस नगर",
+        "hi": "कांग्रेस नगर"
+      },
+      "aliases": [
+        "Congress Nagar",
+        "congress",
+        "काँग्रेस नगर",
+        "कांग्रेस नगर"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "rahate-colony",
+      "names": {
+        "en": "Rahate Colony",
+        "mr": "रहाटे कॉलनी",
+        "hi": "रहाटे कॉलोनी"
+      },
+      "aliases": [
+        "Rahate Colony",
+        "rahate",
+        "रहाटे",
+        "रहाटे कॉलनी",
+        "रहाटे कॉलोनी"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "ajni-square",
+      "names": {
+        "en": "Ajni Square",
+        "mr": "अजनी चौक",
+        "hi": "अजनी चौक"
+      },
+      "aliases": [
+        "Ajni Square",
+        "ajni",
+        "अजनी",
+        "अजनी चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "chhatrapati-square",
+      "names": {
+        "en": "Chhatrapati Square",
+        "mr": "छत्रपती चौक",
+        "hi": "छत्रपति चौक"
+      },
+      "aliases": [
+        "Chhatrapati Square",
+        "chatrapati",
+        "chhatrapati",
+        "छत्रपति चौक",
+        "छत्रपती",
+        "छत्रपती चौक"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "jaiprakash-nagar",
+      "names": {
+        "en": "Jaiprakash Nagar",
+        "mr": "जयप्रकाश नगर",
+        "hi": "जयप्रकाश नगर"
+      },
+      "aliases": [
+        "Jaiprakash Nagar",
+        "Jayprakash Nagar",
+        "jayprakash",
+        "jp nagar",
+        "जयप्रकाश",
+        "जयप्रकाश नगर"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "ujjwal-nagar",
+      "names": {
+        "en": "Ujwal Nagar",
+        "mr": "उज्ज्वल नगर",
+        "hi": "उज्ज्वल नगर"
+      },
+      "aliases": [
+        "Ujjwal Nagar",
+        "Ujwal Nagar",
+        "ujjwal",
+        "उज्ज्वल",
+        "उज्ज्वल नगर"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "airport",
+      "names": {
+        "en": "Airport",
+        "mr": "विमानतळ",
+        "hi": "एयरपोर्ट"
+      },
+      "aliases": [
+        "Airport",
+        "dr babasaheb ambedkar airport",
+        "nagpur airport",
+        "एअरपोर्ट",
+        "एयरपोर्ट",
+        "विमानतळ"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "airport-south",
+      "names": {
+        "en": "Airport South",
+        "mr": "विमानतळ साऊथ",
+        "hi": "एयरपोर्ट साउथ"
+      },
+      "aliases": [
+        "Airport South",
+        "south airport",
+        "एअरपोर्ट साऊथ",
+        "एयरपोर्ट साउथ",
+        "विमानतळ साऊथ"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "new-airport",
+      "names": {
+        "en": "New Airport",
+        "mr": "न्यू विमानतळ",
+        "hi": "न्यू एयरपोर्ट"
+      },
+      "aliases": [
+        "New Airport",
+        "न्यू एअरपोर्ट",
+        "न्यू एयरपोर्ट",
+        "न्यू विमानतळ"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "khapri",
+      "names": {
+        "en": "Khapri",
+        "mr": "खापरी",
+        "hi": "खापरी"
+      },
+      "aliases": [
+        "Khapri",
+        "khapri metro",
+        "खापरी"
+      ],
+      "lines": [
+        "orange"
+      ]
+    },
+    {
+      "id": "prajapati-nagar",
+      "names": {
+        "en": "Prajapati Nagar",
+        "mr": "प्रजापती नगर",
+        "hi": "प्रजापति नगर"
+      },
+      "aliases": [
+        "Prajapati Nagar",
+        "prajapati",
+        "प्रजापति नगर",
+        "प्रजापती",
+        "प्रजापती नगर"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "vaishno-devi-square",
+      "names": {
+        "en": "Vaishno Devi Square",
+        "mr": "वैष्णोदेवी चौक",
+        "hi": "वैष्णो देवी चौक"
+      },
+      "aliases": [
+        "Vaishno Devi Square",
+        "vaishno devi",
+        "वैष्णो देवी",
+        "वैष्णो देवी चौक",
+        "वैष्णोदेवी चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "ambedkar-square",
+      "names": {
+        "en": "Ambedkar Square",
+        "mr": "आंबेडकर चौक",
+        "hi": "अम्बेडकर चौक"
+      },
+      "aliases": [
+        "Ambedkar Square",
+        "ambedkar",
+        "अंबेडकर",
+        "अंबेडकर चौक",
+        "अम्बेडकर चौक",
+        "आंबेडकर",
+        "आंबेडकर चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "telephone-exchange",
+      "names": {
+        "en": "Telephone Exchange",
+        "mr": "टेलिफोन एक्सचेंज",
+        "hi": "टेलीफोन एक्सचेंज"
+      },
+      "aliases": [
+        "Telephone Exchange",
+        "telephone",
+        "टेलिफोन",
+        "टेलिफोन एक्सचेंज",
+        "टेलीफोन",
+        "टेलीफोन एक्सचेंज"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "chitar-oli-square",
+      "names": {
+        "en": "Chittar Oli Square",
+        "mr": "चितार ओळी चौक",
+        "hi": "चितार ओली चौक"
+      },
+      "aliases": [
+        "Chitar Oli Chowk",
+        "Chittar Oli Square",
+        "chitar oli",
+        "चितार ओली चौक",
+        "चितार ओळी",
+        "चितार ओळी चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "agrasen-square",
+      "names": {
+        "en": "Agrasen Square",
+        "mr": "अग्रसेन चौक",
+        "hi": "अग्रसेन चौक"
+      },
+      "aliases": [
+        "Agrasen Square",
+        "agrasen",
+        "अग्रसेन",
+        "अग्रसेन चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "dosar-vaisya-square",
+      "names": {
+        "en": "Dosar Vaisya Square",
+        "mr": "दोसर वैश्य चौक",
+        "hi": "दोसर वैश्य चौक"
+      },
+      "aliases": [
+        "Dosar Vaishya Square",
+        "Dosar Vaisya Square",
+        "dosar",
+        "dosar vaishya",
+        "दोसर वैश्य",
+        "दोसर वैश्य चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "nagpur-railway-station",
+      "names": {
+        "en": "Nagpur Railway Station",
+        "mr": "नागपूर रेल्वे स्थानक",
+        "hi": "नागपुर रेलवे स्टेशन"
+      },
+      "aliases": [
+        "Nagpur Railway Station",
+        "nagpur station",
+        "railway station",
+        "नागपुर रेलवे स्टेशन",
+        "नागपूर रेल्वे स्थानक",
+        "रेलवे स्टेशन",
+        "रेल्वे स्थानक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "cotton-market",
+      "names": {
+        "en": "Cotton Market",
+        "mr": "कॉटन मार्केट",
+        "hi": "कॉटन मार्केट"
+      },
+      "aliases": [
+        "Cotton Market",
+        "cotton",
+        "कॉटन मार्केट"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "jhansi-rani-square",
+      "names": {
+        "en": "Jhansi Rani Square",
+        "mr": "झाशी राणी चौक",
+        "hi": "झांसी रानी चौक"
+      },
+      "aliases": [
+        "Jhansi Rani Square",
+        "jhansi rani",
+        "झांसी रानी",
+        "झांसी रानी चौक",
+        "झाशी राणी",
+        "झाशी राणी चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "institute-of-engineers",
+      "names": {
+        "en": "Institute of Engineers",
+        "mr": "इन्स्टिट्यूट ऑफ इंजिनिअर्स",
+        "hi": "इंस्टीट्यूट ऑफ इंजीनियर्स"
+      },
+      "aliases": [
+        "Institute of Engineers",
+        "Institution of Engineers",
+        "engineers",
+        "institution",
+        "इंजिनियर्स",
+        "इंस्टीट्यूट ऑफ इंजीनियर्स",
+        "इन्स्टिट्यूट ऑफ इंजिनिअर्स",
+        "इन्स्टिट्यूशन ऑफ इंजिनिअर्स",
+        "इन्स्टिट्यूशन ऑफ इंजिनियर्स"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "shankar-nagar-square",
+      "names": {
+        "en": "Shankar Nagar Square",
+        "mr": "शंकर नगर चौक",
+        "hi": "शंकर नगर चौक"
+      },
+      "aliases": [
+        "Shankar Nagar Square",
+        "shankar nagar",
+        "शंकर नगर",
+        "शंकर नगर चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "lad-square",
+      "names": {
+        "en": "LAD Square",
+        "mr": "एलएडी चौक",
+        "hi": "एलएडी चौक"
+      },
+      "aliases": [
+        "LAD Square",
+        "lad",
+        "lad chowk",
+        "एलएडी",
+        "एलएडी चौक"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "dharampeth-college",
+      "names": {
+        "en": "Dharampeth College",
+        "mr": "धरमपेठ कॉलेज",
+        "hi": "धरमपेठ कॉलेज"
+      },
+      "aliases": [
+        "Dharampeth College",
+        "dharampeth",
+        "धरमपेठ",
+        "धरमपेठ कॉलेज"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "subhash-nagar",
+      "names": {
+        "en": "Subhash Nagar",
+        "mr": "सुभाष नगर",
+        "hi": "सुभाष नगर"
+      },
+      "aliases": [
+        "Subhash Nagar",
+        "subhash",
+        "सुभाष नगर"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "rachana-ring-road-junction",
+      "names": {
+        "en": "Rachana Ring Road Junction",
+        "mr": "रचना रिंग रोड जंक्शन",
+        "hi": "रचना रिंग रोड जंक्शन"
+      },
+      "aliases": [
+        "Rachana Ring Road Junction",
+        "rachana",
+        "ring road",
+        "रचना",
+        "रचना रिंग रोड जंक्शन"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "vasudev-nagar",
+      "names": {
+        "en": "Vasudev Nagar",
+        "mr": "वासुदेव नगर",
+        "hi": "वासुदेव नगर"
+      },
+      "aliases": [
+        "Vasudev Nagar",
+        "vasudev",
+        "वासुदेव",
+        "वासुदेव नगर"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "bansi-nagar",
+      "names": {
+        "en": "Bansi Nagar",
+        "mr": "बंसी नगर",
+        "hi": "बंसी नगर"
+      },
+      "aliases": [
+        "Bansi Nagar",
+        "bansi",
+        "बंसी",
+        "बंसी नगर"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    },
+    {
+      "id": "lokmanya-nagar",
+      "names": {
+        "en": "Lokmanya Nagar",
+        "mr": "लोकमान्य नगर",
+        "hi": "लोकमान्य नगर"
+      },
+      "aliases": [
+        "Lokmanya Nagar",
+        "lokmanya",
+        "लोकमान्य",
+        "लोकमान्य नगर"
+      ],
+      "lines": [
+        "aqua"
+      ]
+    }
+  ],
+  "lines": {
+    "orange": {
+      "id": "orange",
+      "stations": [
+        "automotive-square",
+        "nari-road",
+        "indora-square",
+        "kadbi-square",
+        "gaddi-godam-square",
+        "kasturchand-park",
+        "zero-mile-freedom-park",
+        "sitabuldi",
+        "congress-nagar",
+        "rahate-colony",
+        "ajni-square",
+        "chhatrapati-square",
+        "jaiprakash-nagar",
+        "ujjwal-nagar",
+        "airport",
+        "airport-south",
+        "new-airport",
+        "khapri"
+      ],
+      "color": "#e97935"
+    },
+    "aqua": {
+      "id": "aqua",
+      "stations": [
+        "prajapati-nagar",
+        "vaishno-devi-square",
+        "ambedkar-square",
+        "telephone-exchange",
+        "chitar-oli-square",
+        "agrasen-square",
+        "dosar-vaisya-square",
+        "nagpur-railway-station",
+        "cotton-market",
+        "sitabuldi",
+        "jhansi-rani-square",
+        "institute-of-engineers",
+        "shankar-nagar-square",
+        "lad-square",
+        "dharampeth-college",
+        "subhash-nagar",
+        "rachana-ring-road-junction",
+        "vasudev-nagar",
+        "bansi-nagar",
+        "lokmanya-nagar"
+      ],
+      "color": "#099ba9"
+    }
+  },
+  "fare": {
+    "status": "unavailable",
+    "value": null
+  },
+  "platforms": {
+    "status": "unavailable"
+  },
+  "timetable": {
+    "status": "historical_reference",
+    "current_departures_available": false
+  }
+}

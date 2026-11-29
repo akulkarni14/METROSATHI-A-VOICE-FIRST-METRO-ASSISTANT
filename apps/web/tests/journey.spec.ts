@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+test('confirmed journey, journey-plan save and cancellation',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();
+ await page.getByLabel('Starting station',{exact:true}).selectOption('prajapati-nagar');
+ await page.getByLabel('Destination',{exact:true}).selectOption('khapri');
+ await page.getByRole('button',{name:'Review journey'}).click();
+ await expect(page.getByRole('button',{name:'Yes, show my route'})).toBeVisible();
+ await page.getByRole('button',{name:'Yes, show my route'}).click();
+ await expect(page.locator('.interchange')).toContainText('Sitabuldi');
+ await expect(page.locator('.journey-schedule')).toContainText('Published train times');
+ await expect(page.locator('.scheduled-leg')).toHaveCount(2);
+ await expect(page.locator('.route-card')).not.toContainText('Unavailable');
+ await expect(page.locator('.route-card')).not.toContainText('Platform');
+ await page.locator('.scheduled-leg summary').first().click();
+ await expect(page.locator('.schedule-table-scroll').first()).toBeVisible();
+ await expect(page.locator('.actual-fare')).toContainText('₹');
+ await page.getByRole('button',{name:'Save journey plan'}).click();
+ await page.getByRole('button',{name:'Save this journey plan? No payment or ticket is issued.'}).click();
+ await expect(page.locator('.booking')).toContainText('No payment or travel ticket was issued');
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByText('Journey plan cancelled',{exact:true})).toBeVisible();
+ await page.screenshot({path:`test-results/journey-${test.info().project.name}.png`,fullPage:true});
+});
+test('typed multilingual request and published schedules',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();
+ await page.getByLabel('Or type your journey').fill('Sitabuldi se Airport South jaana hai');
+ await page.getByRole('button',{name:'Send',exact:true}).click();
+ await page.getByRole('button',{name:'Yes, show my route'}).click();
+ await expect(page.locator('.route-card h2')).toContainText('Airport South');
+ await expect(page.locator('.route-legs li').last()).toHaveText('Airport South');
+ await page.screenshot({path:`test-results/route-${test.info().project.name}.png`,fullPage:true});
+ await page.getByLabel('Your language',{exact:true}).selectOption('mr');
+ await expect(page.locator('.assistant-message')).toContainText('थांबे');
+ await page.getByRole('button',{name:'वेळापत्रके आणि स्रोत'}).click();
+ await expect(page.getByText('प्रकाशित वेळापत्रक · 2024 आवृत्ती').first()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+});

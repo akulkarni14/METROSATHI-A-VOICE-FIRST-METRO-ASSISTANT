@@ -1,0 +1,16 @@
+services:
+  api:
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --reload]
+    volumes:
+      - ./apps/api/app:/app/app:ro
+      - ./data:/app/data:ro
+    ports: ["8000:8000"]
+  web:
+    build:
+      target: build
+    command: [npm, run, dev]
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports: ["5173:5173"]
+    volumes:
+      - ./apps/web/src:/web/src:ro

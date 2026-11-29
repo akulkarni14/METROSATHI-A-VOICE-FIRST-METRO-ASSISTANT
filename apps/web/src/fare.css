@@ -1,0 +1,4 @@
+.actual-fare{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:12px 14px;border:1px solid #b6dfd8;border-radius:10px;background:#effaf5;color:var(--good)}
+.actual-fare span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.actual-fare strong{font-size:25px;color:var(--ink)}
+.actual-fare small{grid-column:1/-1;color:var(--mute);font-size:11px}

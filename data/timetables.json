@@ -1,0 +1,19 @@
+{
+  "status": "published_schedule",
+  "scheduled_times_available": true,
+  "current_departures_available": false,
+  "timezone": "Asia/Kolkata",
+  "sources": [
+    {"line":"orange","file":"Metro_orange_line.pdf","pages":5,"printed_effective_dates":["2024-06-24"],"current_validity":"unverified","directions":{"UP":"Automotive Square to Khapri","DN":"Khapri to Automotive Square"}},
+    {"line":"aqua","file":"Metro_Aqua_Line.pdf","pages":5,"printed_effective_dates":["2024-06-24","2024-01-26"],"current_validity":"unverified","directions":{"UP":"Prajapati Nagar to Lokmanya Nagar","DN":"Lokmanya Nagar to Prajapati Nagar"}}
+  ],
+  "notes": [
+    "Each column is a trip; rows contain station times. UP/DN are operating directions, not numbered passenger platforms.",
+    "Depot exit, reversal, pilot and standby entries must not be interpreted as ordinary full-length passenger journeys.",
+    "Blank cells must stay missing. Do not interpolate partial trips or infer a constant headway.",
+    "The Aqua PDF's Ambazari Lake/View is mapped to Dharampeth College using its position between Subhash Nagar and LAD Square.",
+    "The Aqua document contains conflicting effective-date headers. Neither document establishes today's schedule, service calendar, disruption status or numbered platform assignments."
+  ],
+  "official_timetable_url":"https://www.metrorailnagpur.com/nagpur-metro-passenger-services/time-table",
+  "reviewed_on":"2026-11-29"
+}

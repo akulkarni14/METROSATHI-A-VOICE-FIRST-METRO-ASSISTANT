@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nagpur Metro Planner</title>
+<style>
+:root{--bg:#e8ecf0;--card:#fff;--ink:#0c1a28;--mute:#5a6877;--line:#d3dae2;--btn:#0c1a28;--btnink:#fff;--or:#e8590c;--aq:#0a93a6;--ti:#fff;--ok:#0f766e;--warn:#b45309;--warnbg:#fef3c7;--errbg:#fee2e2;--errink:#b42318;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1118;--card:#131c26;--ink:#e9eef4;--mute:#93a1b1;--line:#243040;--btn:#e9eef4;--btnink:#0a1118;--or:#ff8a3d;--aq:#3cc6d9;--ti:#0a1118;--ok:#2dd4bf;--warn:#fbbf24;--warnbg:#2b210e;--errbg:#2d1215;--errink:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1118;--card:#131c26;--ink:#e9eef4;--mute:#93a1b1;--line:#243040;--btn:#e9eef4;--btnink:#0a1118;--or:#ff8a3d;--aq:#3cc6d9;--ti:#0a1118;--ok:#2dd4bf;--warn:#fbbf24;--warnbg:#2b210e;--errbg:#2d1215;--errink:#ff8a80;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;padding-bottom:136px;font-variant-numeric:tabular-nums}
+.w{max-width:760px;margin:0 auto;padding:14px 16px}
+h1,h2,h3{margin:0 0 8px;letter-spacing:-.02em;font-weight:800}
+h1{font-size:22px;margin:0}h2{font-size:20px;margin:0}h3{font-size:16px}
+.mute{color:var(--mute)}.sm{font-size:13px}.xs{font-size:11.5px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,.st:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn{background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:11px 20px;font-weight:700}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hd{display:flex;align-items:center;gap:10px;padding:6px 0 12px}.hd h1{flex:1}
+.logo{position:relative;width:26px;height:26px;flex:none}.logo i{position:absolute;border-radius:3px}
+.logo .o{left:10px;top:0;width:6px;height:26px;background:var(--or)}.logo .a{top:10px;left:0;height:6px;width:26px;background:var(--aq)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.pk{position:relative;margin-bottom:10px}
+.ip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 6px 0 12px;background:var(--card)}
+.ip:focus-within{border-color:var(--ink)}
+.ip input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;padding:12px 4px;outline:none}
+.x{border:0;background:transparent;color:var(--mute);font-size:20px;line-height:1;padding:6px 8px}
+.ch{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;vertical-align:-1px}
+.dd{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;max-height:264px;overflow:auto;z-index:30}
+.dd li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;cursor:pointer}
+.dd li.on{background:var(--bg)}.dd small{margin-left:auto;color:var(--mute)}.dd .none{color:var(--mute);cursor:default}
+.swap{display:flex;justify-content:center;margin:-4px 0 4px}
+.seg{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px;margin:10px 0}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:7px;font-weight:600;font-size:13px}
+.seg button.on{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.sum{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline}
+.big{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.legs{list-style:none;margin:6px 0 0;padding:0}
+.leg{position:relative;padding:0 0 4px 28px}
+.leg::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:6px;border-radius:3px;background:var(--c)}
+.lh{margin:8px 0 6px;font-size:13px;color:var(--mute)}
+.tag{display:inline-block;color:var(--ti);font-weight:700;border-radius:4px;padding:1px 7px;margin-right:2px}
+.n{position:relative;font-weight:700;padding:3px 0}
+.n::before{content:"";position:absolute;left:-28px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
+.mid{margin:6px 0;color:var(--mute);font-size:14px}.mid ul{margin:6px 0 2px;padding-left:18px}
+.chg{margin:6px 0;padding:9px 12px;background:var(--bg);border-radius:8px;font-size:14px}
+.map .mh{display:flex;align-items:center;justify-content:space-between}.map .mh h3{margin:0}.map .row{margin:0}
+#map{display:block;width:100%;aspect-ratio:1000/680;touch-action:none;margin-top:10px;border-radius:10px;background:var(--bg);cursor:grab}
+.base,.hot,.case{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.base{stroke:var(--c);stroke-width:6}.case{stroke:var(--card);stroke-width:15}.hot{stroke:var(--c);stroke-width:9}
+.l-orange{--c:var(--or)}.l-aqua{--c:var(--aq)}
+.st .dot{fill:var(--card);stroke:var(--c);stroke-width:2.5}.st .hit{fill:transparent;cursor:pointer}
+.st.on .dot{fill:var(--c);stroke:var(--card)}.st.ix .dot{fill:var(--card);stroke:var(--ink);stroke-width:3.5}
+.st.end .dot{fill:var(--ink);stroke:var(--card);stroke-width:3}.st:focus{outline:none}.st:focus .dot{stroke:var(--ink);stroke-width:4}
+.ab{fill:var(--card);font:700 11px system-ui;pointer-events:none}
+.lb{font:600 11.5px system-ui,"Noto Sans Devanagari",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.sel{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px}.sel .row{margin:0}
+.lst{list-style:none;margin:0;padding:0}
+.row2{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row2 .r{text-align:right}.acts{display:flex;gap:8px;width:100%}
+.empty{padding:32px 8px;text-align:center;color:var(--mute)}
+.vh{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.vh h2{margin:0}
+.prof{display:flex;align-items:center;gap:14px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--btn);color:var(--btnink);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}.av.sm{width:32px;height:32px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}.stats b{display:block;font-size:22px;letter-spacing:-.02em}.stats span{color:var(--mute);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:40}
+nav button{flex:1;border:0;background:transparent;padding:14px 4px 12px;font-size:13px;font-weight:600;color:var(--mute);border-top:3px solid transparent;margin-top:-1px}
+nav button.on{color:var(--ink);border-top-color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0px));background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:999px;font-weight:600;z-index:55;max-width:90vw;text-align:center}
+#auth{min-height:100vh;display:grid;place-items:center;padding:16px}
+.ac{width:100%;max-width:380px}.ac .logo{margin-bottom:12px}.ac p{margin:4px 0 14px}
+.err{color:var(--errink);min-height:20px;margin:8px 0 0;font-size:14px}
+.ac .btn{width:100%;margin-top:6px}.ac .ghost{width:100%;margin-top:8px;padding:11px}
+
+/* ---------- Raahi Voice Assistant Styles ---------- */
+.v-card{border:1.5px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.v-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v-brand{display:flex;align-items:center;gap:8px}
+.v-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;flex:none}
+.v-dot.live{background:var(--or);animation:vPulse 1s infinite}
+.v-badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.v-controls{display:flex;align-items:center;gap:6px}
+.v-icon-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.v-icon-btn:hover{border-color:var(--ink)}
+.v-msg{margin:10px 0 8px;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink)}
+.v-wave-row{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);gap:8px}
+.v-wave{display:flex;align-items:center;gap:3px;height:18px;opacity:.35;transition:opacity .25s}
+.v-wave.on{opacity:1}
+.v-wave span{width:3px;height:14px;border-radius:99px;background:var(--or);animation:vWave .85s ease-in-out infinite;transform-origin:center}
+.v-wave span:nth-child(2){animation-delay:.14s;background:var(--aq)}
+.v-wave span:nth-child(3){animation-delay:.28s}
+.v-wave span:nth-child(4){animation-delay:.42s;background:var(--aq)}
+.v-wave span:nth-child(5){animation-delay:.56s}
+.v-wave span:nth-child(6){animation-delay:.22s;background:var(--aq)}
+.v-wave span:nth-child(7){animation-delay:.08s}
+@keyframes vWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes vPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+
+.v-said{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v-said q{font-weight:700;font-style:italic;color:var(--ink)}
+.v-said .tag-sm{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--or)}
+
+.v-box{margin-top:10px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.v-box.warn{border-color:var(--warn);background:var(--warnbg)}
+.v-box-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.v-opt-grid{display:grid;gap:6px;margin-top:8px}
+.v-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.v-opt:hover{border-color:var(--ink)}
+
+.v-pills-wrap{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.v-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.v-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;text-align:left}
+.v-pill:hover{border-color:var(--ink)}
+.v-pill.noise{background:var(--errbg);color:var(--errink);border-color:transparent}
+.v-pill.amb{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.v-pill small{font-size:10px;font-weight:700;opacity:.8;text-transform:uppercase}
+
+/* Docked Voice Mic Bar above Bottom Nav */
+.v-dock{position:fixed;right:16px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;pointer-events:none}
+.v-dock-hint{pointer-events:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-mic-wrap{position:relative;pointer-events:auto;display:grid;place-items:center}
+.v-mic-ring{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--or);opacity:.35;animation:micRing 1.5s cubic-bezier(.24,0,.38,1) infinite}
+@keyframes micRing{0%{transform:scale(.9);opacity:.6}80%{transform:scale(1.45);opacity:0}100%{transform:scale(1.45);opacity:0}}
+.v-mic{position:relative;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--or),#d9480f);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(232,89,12,.38);transition:transform .15s}
+.v-mic:active{transform:scale(.93)}
+.v-mic.listening{background:linear-gradient(135deg,#dc2626,var(--or))}
+
+/* QR Pass Modal/Card inside Result */
+.qr-pass{margin-top:12px;padding:14px;border-radius:12px;background:var(--bg);border:1.5px dashed var(--ok)}
+.qr-flex{display:flex;align-items:center;gap:14px;margin-top:10px}
+.qr-box{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line);flex:none;color:#0c1a28}
+</style>
+</head>
+<body>
+<main id="auth" hidden>
+  <div class="card ac">
+    <div class="logo"><i class="o"></i><i class="a"></i></div>
+    <h1>Nagpur Metro Planner</h1>
+    <p class="mute">Routes, fares, voice assistant, and platforms for the Orange and Aqua lines.</p>
+    <div class="seg" id="atabs"><button data-m="in" class="on">Sign in</button><button data-m="up">Sign up</button></div>
+    <div id="a-name-w" hidden><label for="a-name">Name</label><div class="ip"><input id="a-name" autocomplete="name"></div></div>
+    <label for="a-email" style="margin-top:10px">Email</label><div class="ip"><input id="a-email" type="email" autocomplete="email" inputmode="email"></div>
+    <label for="a-pw" style="margin-top:10px">Password</label><div class="ip"><input id="a-pw" type="password" autocomplete="current-password"></div>
+    <p class="err" id="a-err" role="alert"></p>
+    <button class="btn" id="a-go">Sign in</button>
+    <button class="ghost" id="a-guest">Continue as guest</button>
+    <p class="mute sm" style="margin-top:12px">Accounts are stored in this browser only. They don’t sync between devices.</p>
+  </div>
+</main>
+
+<div id="app" class="w" hidden>
+  <header class="hd">
+    <div class="logo"><i class="o"></i><i class="a"></i></div>
+    <h1>Nagpur Metro</h1>
+    <div id="who" style="display:flex;align-items:center;gap:8px"></div>
+  </header>
+
+  <section class="view" id="v-plan">
+    <!-- Raahi Voice Assistant Card -->
+    <div class="card v-card" id="voice-card" aria-live="polite">
+      <div class="v-top">
+        <div class="v-brand">
+          <span class="v-dot" id="v-dot"></span>
+          <span class="v-badge" id="v-status">Raahi Voice Assistant • Ready</span>
+        </div>
+        <div class="v-controls">
+          <button class="v-icon-btn" id="v-replay" type="button" title="Listen to Raahi">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span id="v-replay-lbl">Listen</span>
+          </button>
+          <button class="v-icon-btn" id="v-mute" type="button" title="Mute or unmute voice">
+            <svg id="v-snd-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            <svg id="v-snd-off" hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Synchronized Language Switcher (EN / HI / MR) -->
+      <div class="seg" id="v-langs" style="margin:8px 0 6px">
+        <button type="button" data-vlang="en" class="on">English</button>
+        <button type="button" data-vlang="hi">हिन्दी (Hindi)</button>
+        <button type="button" data-vlang="mr">मराठी (Marathi)</button>
+      </div>
+
+      <p class="v-msg" id="v-msg">Namaste! Welcome to Nagpur Metro. Tap the mic and tell me where you want to travel today.</p>
+
+      <div class="v-wave-row">
+        <div class="v-wave" id="v-wave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="mute xs" id="v-lang-tag">Voice: English (IN)</span>
+      </div>
+
+      <!-- Spoken User Transcript -->
+      <div class="v-said" id="v-said" hidden>
+        <div><span class="tag-sm" id="v-said-lbl">You said</span>: <q id="v-said-txt"></q></div>
+        <span class="mute xs" id="v-said-mode">Voice</span>
+      </div>
+
+      <!-- Ambiguity Clarification Box -->
+      <div class="v-box warn" id="v-amb" hidden>
+        <div class="v-box-hd">
+          <div>
+            <b id="v-amb-title">Which station did you mean?</b>
+            <div class="mute sm" id="v-amb-sub">Speak the exact station name or tap a match below:</div>
+          </div>
+          <button type="button" class="ghost" id="v-amb-x" aria-label="Close">×</button>
+        </div>
+        <div class="v-opt-grid" id="v-amb-opts"></div>
+      </div>
+
+      <!-- Station Confirmation Prompt Box -->
+      <div class="v-box" id="v-confirm" hidden>
+        <div class="v-box-hd">
+          <span class="xs" style="font-weight:700;text-transform:uppercase;color:var(--mute)" id="v-conf-badge">Confirm Voice Stations</span>
+          <button type="button" class="ghost" id="v-conf-no">Say again</button>
+        </div>
+        <div id="v-conf-summary" style="font-weight:700;margin-bottom:8px"></div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn" id="v-conf-yes">Yes, show route</button>
+          <button type="button" class="ghost" id="v-conf-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Tap to Simulate Voice Input Pills -->
+      <details class="v-pills-wrap" open>
+        <summary class="xs mute" style="font-weight:700;text-transform:uppercase;cursor:pointer" id="v-pills-hd">Tap to simulate voice input (37 stations ready)</summary>
+        <div class="v-pills" id="v-pills"></div>
+      </details>
+    </div>
+
+    <!-- Station Picker Card -->
+    <div class="card">
+      <div class="pk" data-role="from" data-label="From"></div>
+      <div class="swap"><button class="ghost" id="swap">Swap</button></div>
+      <div class="pk" data-role="to" data-label="To" style="margin-bottom:0"></div>
+      <div class="row" id="quick"></div>
+    </div>
+
+    <!-- Route & Fare Card -->
+    <div class="card" id="result"></div>
+
+    <!-- Interactive Network Map Card -->
+    <div class="card map">
+      <div class="mh"><h3>Network map</h3><div class="row"><button class="ghost" id="zi" aria-label="Zoom in">+</button><button class="ghost" id="zo" aria-label="Zoom out">−</button><button class="ghost" id="zf">Fit</button></div></div>
+      <svg id="map" viewBox="0 0 1000 680" role="group" aria-label="Network map of the Orange and Aqua lines"></svg>
+      <div class="sel" id="sel" hidden></div>
+      <p class="mute sm" style="margin:10px 0 0"><i class="ch" style="background:var(--or)"></i> Orange Line &nbsp;<i class="ch" style="background:var(--aq)"></i> Aqua Line. Stations are evenly spaced, not to scale. Drag to pan and tap a station to use it.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-saved" hidden><div class="vh"><h2>Saved routes</h2></div><ul class="lst" id="saved"></ul></section>
+  <section class="view" id="v-history" hidden><div class="vh"><h2>Trip history</h2><button class="ghost" id="h-clear">Clear all</button></div><ul class="lst" id="hist"></ul></section>
+  <section class="view" id="v-profile" hidden>
+    <div class="card prof" id="prof-top"></div>
+    <div class="card stats" id="prof-stats"></div>
+    <div class="card"><h3>Your details</h3>
+      <label for="p-name">Name</label><div class="ip" style="margin-bottom:10px"><input id="p-name" placeholder="Your name"></div>
+      <div class="pk" data-role="home" data-label="Home station"></div>
+      <div class="pk" data-role="work" data-label="Work station" style="margin-bottom:0"></div>
+    </div>
+  </section>
+  <section class="view" id="v-settings" hidden><div class="vh"><h2>Settings</h2></div><div id="set"></div></section>
+</div>
+
+<!-- Floating/Docked Voice Mic Button above Bottom Nav -->
+<div class="v-dock" id="v-dock" hidden>
+  <div class="v-dock-hint" id="v-dock-hint">Tap mic: "Sitabuldi se Airport"</div>
+  <div class="v-mic-wrap">
+    <span class="v-mic-ring" id="v-mic-ring" hidden></span>
+    <button type="button" class="v-mic" id="v-mic" aria-label="Speak to Raahi">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<nav id="nav" hidden><button data-t="plan" class="on">Plan</button><button data-t="saved">Saved</button><button data-t="history">History</button><button data-t="profile">Profile</button><button data-t="settings">Settings</button></nav>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/**
+ * metro-core.js — Nagpur Metro (Orange + Aqua) network data and routing.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MetroCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const LINE_ORDER = {
+    orange: ["automotive-square","nari-road","indora-square","kadvi-chowk","gaddi-godam-square","kasturchand-park","zero-mile-freedom-park","sitabuldi","congress-nagar","rahate-colony","ajni-square","chhatrapati-square","jayprakash-nagar","ujjwal-nagar","airport","airport-south","new-airport","khapri"],
+    aqua: ["prajapati-nagar","vaishno-devi-square","ambedkar-square","telephone-exchange","chitar-oli-chowk","agrasen-square","dosar-vaishya-square","nagpur-railway-station","cotton-market","sitabuldi","jhansi-rani-square","institution-of-engineers","shankar-nagar-square","lad-square","dharampeth-college","subhash-nagar","rachana-ring-road-junction","vasudev-nagar","bansi-nagar","lokmanya-nagar"]
+  };
+
+  const STATION_DATA = {
+    "automotive-square": {"name":"Automotive Square","hi":"ऑटोमोटिव चौक","mr":"ऑटोमोटिव्ह चौक","aliases":["automotive","automotive chowk","ऑटोमोटिव"]},
+    "nari-road": {"name":"Nari Road","hi":"नारी रोड","mr":"नारी रोड","aliases":["nari","नारी"]},
+    "indora-square": {"name":"Indora Square","hi":"इंदोरा चौक","mr":"इंदोरा चौक","aliases":["indora","indora chowk","इंदोरा"]},
+    "kadvi-chowk": {"name":"Kadvi Chowk","hi":"कडवी चौक","mr":"कडवी चौक","aliases":["kadvi","कडवी"]},
+    "gaddi-godam-square": {"name":"Gaddi Godam Square","hi":"गड्डीगोदाम चौक","mr":"गड्डीगोदाम चौक","aliases":["gaddi godam","gaddigodam","गड्डीगोदाम"]},
+    "kasturchand-park": {"name":"Kasturchand Park","hi":"कस्तूरचंद पार्क","mr":"कस्तूरचंद पार्क","aliases":["kasturchand","kp","कस्तूरचंद"]},
+    "zero-mile-freedom-park": {"name":"Zero Mile Freedom Park","hi":"झीरो माइल फ्रीडम पार्क","mr":"झिरो माइल फ्रीडम पार्क","aliases":["zero mile","freedom park","झीरो माइल","झिरो माइल","जीरो माइल"]},
+    "sitabuldi": {"name":"Sitabuldi","hi":"सीताबर्डी","mr":"सीताबर्डी","aliases":["buldi","sitabuldi interchange","सीताबर्डी","सिताबर्डी","बर्डी"]},
+    "congress-nagar": {"name":"Congress Nagar","hi":"कांग्रेस नगर","mr":"काँग्रेस नगर","aliases":["congress","कांग्रेस नगर","काँग्रेस नगर"]},
+    "rahate-colony": {"name":"Rahate Colony","hi":"रहाटे कॉलोनी","mr":"रहाटे कॉलनी","aliases":["rahate","रहाटे"]},
+    "ajni-square": {"name":"Ajni Square","hi":"अजनी चौक","mr":"अजनी चौक","aliases":["ajni","अजनी"]},
+    "chhatrapati-square": {"name":"Chhatrapati Square","hi":"छत्रपती चौक","mr":"छत्रपती चौक","aliases":["chhatrapati","chatrapati","छत्रपती"]},
+    "jayprakash-nagar": {"name":"Jayprakash Nagar","hi":"जयप्रकाश नगर","mr":"जयप्रकाश नगर","aliases":["jayprakash","jp nagar","जयप्रकाश"]},
+    "ujjwal-nagar": {"name":"Ujjwal Nagar","hi":"उज्ज्वल नगर","mr":"उज्ज्वल नगर","aliases":["ujjwal","उज्ज्वल"]},
+    "airport": {"name":"Airport","hi":"एयरपोर्ट","mr":"एअरपोर्ट","aliases":["nagpur airport","dr babasaheb ambedkar airport","एयरपोर्ट","एअरपोर्ट","विमानतळ"]},
+    "airport-south": {"name":"Airport South","hi":"एयरपोर्ट साउथ","mr":"एअरपोर्ट साऊथ","aliases":["south airport","एयरपोर्ट साउथ","एअरपोर्ट साऊथ"]},
+    "new-airport": {"name":"New Airport","hi":"न्यू एयरपोर्ट","mr":"न्यू एअरपोर्ट","aliases":["न्यू एयरपोर्ट","न्यू एअरपोर्ट"]},
+    "khapri": {"name":"Khapri","hi":"खापरी","mr":"खापरी","aliases":["khapri metro","खापरी"]},
+    "prajapati-nagar": {"name":"Prajapati Nagar","hi":"प्रजापती नगर","mr":"प्रजापती नगर","aliases":["prajapati","प्रजापती"]},
+    "vaishno-devi-square": {"name":"Vaishno Devi Square","hi":"वैष्णो देवी चौक","mr":"वैष्णो देवी चौक","aliases":["vaishno devi","वैष्णो देवी"]},
+    "ambedkar-square": {"name":"Ambedkar Square","hi":"अंबेडकर चौक","mr":"आंबेडकर चौक","aliases":["ambedkar","अंबेडकर","आंबेडकर"]},
+    "telephone-exchange": {"name":"Telephone Exchange","hi":"टेलीफोन एक्सचेंज","mr":"टेलिफोन एक्सचेंज","aliases":["telephone","टेलीफोन","टेलिफोन"]},
+    "chitar-oli-chowk": {"name":"Chitar Oli Chowk","hi":"चितार ओळी चौक","mr":"चितार ओळी चौक","aliases":["chitar oli","चितार ओळी"]},
+    "agrasen-square": {"name":"Agrasen Square","hi":"अग्रसेन चौक","mr":"अग्रसेन चौक","aliases":["agrasen","अग्रसेन"]},
+    "dosar-vaishya-square": {"name":"Dosar Vaishya Square","hi":"दोसर वैश्य चौक","mr":"दोसर वैश्य चौक","aliases":["dosar vaishya","dosar","दोसर वैश्य"]},
+    "nagpur-railway-station": {"name":"Nagpur Railway Station","hi":"नागपुर रेलवे स्टेशन","mr":"नागपूर रेल्वे स्थानक","aliases":["railway station","station","nagpur station","रेलवे स्टेशन","रेल्वे स्थानक","स्टेशन"]},
+    "cotton-market": {"name":"Cotton Market","hi":"कॉटन मार्केट","mr":"कॉटन मार्केट","aliases":["cotton","कॉटन मार्केट"]},
+    "jhansi-rani-square": {"name":"Jhansi Rani Square","hi":"झांसी रानी चौक","mr":"झाशी राणी चौक","aliases":["jhansi rani","झांसी रानी","झाशी राणी"]},
+    "institution-of-engineers": {"name":"Institution of Engineers","hi":"इन्स्टिट्यूशन ऑफ इंजिनियर्स","mr":"इन्स्टिट्यूशन ऑफ इंजिनिअर्स","aliases":["engineers","institution","इंजिनियर्स"]},
+    "shankar-nagar-square": {"name":"Shankar Nagar Square","hi":"शंकर नगर चौक","mr":"शंकर नगर चौक","aliases":["shankar nagar","शंकर नगर"]},
+    "lad-square": {"name":"LAD Square","hi":"एलएडी चौक","mr":"एलएडी चौक","aliases":["lad","lad chowk","एलएडी"]},
+    "dharampeth-college": {"name":"Dharampeth College","hi":"धरमपेठ कॉलेज","mr":"धरमपेठ कॉलेज","aliases":["dharampeth","धरमपेठ"]},
+    "subhash-nagar": {"name":"Subhash Nagar","hi":"सुभाष नगर","mr":"सुभाष नगर","aliases":["subhash","सुभाष नगर"]},
+    "rachana-ring-road-junction": {"name":"Rachana Ring Road Junction","hi":"रचना रिंग रोड जंक्शन","mr":"रचना रिंग रोड जंक्शन","aliases":["rachana","ring road","रचना"]},
+    "vasudev-nagar": {"name":"Vasudev Nagar","hi":"वासुदेव नगर","mr":"वासुदेव नगर","aliases":["vasudev","वासुदेव"]},
+    "bansi-nagar": {"name":"Bansi Nagar","hi":"बंसी नगर","mr":"बंसी नगर","aliases":["bansi","बंसी"]},
+    "lokmanya-nagar": {"name":"Lokmanya Nagar","hi":"लोकमान्य नगर","mr":"लोकमान्य नगर","aliases":["lokmanya","लोकमान्य नगर","लोकमान्य"]}
+  };
+
+  const LINE_NAMES = { orange: 'Orange Line', aqua: 'Aqua Line' };
+  const MINUTES_PER_STOP = 2.2;
+  const INTERCHANGE_MINUTES = 4;
+  const MIN_DIRECT_MINUTES = 3;
+  const MIN_INTERCHANGE_MINUTES = 6;
+  const TRANSFER_COST = 2;
+  const MIN_FARE = 10;
+  const FARE_TIER_MULTIPLIER = { standard: 1, mahacard: 0.9, student: 0.7 };
+
+  const PLATFORM = {
+    orange: { forward: 1, reverse: 2 },
+    aqua: { forward: 2, reverse: 1 }
+  };
+
+  const STATIONS = {};
+  Object.keys(LINE_ORDER).forEach(function (lineId) {
+    LINE_ORDER[lineId].forEach(function (id, index) {
+      if (!STATION_DATA[id]) throw new Error('Line ' + lineId + ' references unknown station ' + id);
+      if (!STATIONS[id]) {
+        STATIONS[id] = Object.assign({ id: id, lines: [], positions: {} }, STATION_DATA[id]);
+      }
+      STATIONS[id].lines.push(lineId);
+      STATIONS[id].positions[lineId] = index;
+    });
+  });
+  Object.keys(STATIONS).forEach(function (id) {
+    STATIONS[id].isInterchange = STATIONS[id].lines.length > 1;
+  });
+
+  const LINES = {};
+  Object.keys(LINE_ORDER).forEach(function (lineId) {
+    LINES[lineId] = { id: lineId, name: LINE_NAMES[lineId], stationIds: LINE_ORDER[lineId].slice() };
+  });
+
+  const SEGMENT_KM = {};
+  Object.keys(LINE_ORDER).forEach(function (lineId) {
+    SEGMENT_KM[lineId] = new Array(LINE_ORDER[lineId].length - 1).fill(null);
+  });
+
+  function getStation(id) { return STATIONS[id] || null; }
+
+  function listStations(lineId) {
+    if (lineId) {
+      if (!LINE_ORDER[lineId]) return [];
+      return LINE_ORDER[lineId].map(function (id) { return STATIONS[id]; });
+    }
+    return Object.keys(STATIONS).map(function (id) { return STATIONS[id]; });
+  }
+
+  function setSegmentDistances(lineId, kmList) {
+    if (!LINE_ORDER[lineId]) throw new Error('Unknown line: ' + lineId);
+    const expected = LINE_ORDER[lineId].length - 1;
+    if (!Array.isArray(kmList) || kmList.length !== expected) {
+      throw new Error(lineId + ' needs ' + expected + ' segment distances');
+    }
+    SEGMENT_KM[lineId] = kmList.slice();
+  }
+
+  function lineDistanceKm(lineId, idxA, idxB) {
+    const lo = Math.min(idxA, idxB);
+    const hi = Math.max(idxA, idxB);
+    let total = 0;
+    for (let i = lo; i < hi; i++) {
+      const km = SEGMENT_KM[lineId][i];
+      if (km === null || km === undefined) return null;
+      total += km;
+    }
+    return Math.round(total * 1000) / 1000;
+  }
+
+  function calculateFareByStops(stops) {
+    if (stops <= 2) return 10;
+    if (stops <= 4) return 15;
+    if (stops <= 7) return 20;
+    if (stops <= 11) return 25;
+    if (stops <= 15) return 30;
+    return 35;
+  }
+
+  function applyFareTier(baseFare, tier) {
+    const m = FARE_TIER_MULTIPLIER[tier || 'standard'];
+    if (m === undefined) throw new Error('Unknown fare tier: ' + tier);
+    if (m === 1) return baseFare;
+    return Math.max(MIN_FARE, Math.round(baseFare * m));
+  }
+
+  function fareFor(route, tier) {
+    return applyFareTier(route.baseFare, tier);
+  }
+
+  function findRoute(srcId, dstId) {
+    const src = STATIONS[srcId];
+    const dst = STATIONS[dstId];
+    if (!src || !dst) return { ok: false, error: 'UNKNOWN_STATION' };
+    if (srcId === dstId) return { ok: false, error: 'SAME_STATION' };
+
+    const key = function (id, line) { return id + '@' + line; };
+    const dist = new Map();
+    const prev = new Map();
+    const done = new Set();
+    const queue = [];
+
+    src.lines.forEach(function (line) {
+      dist.set(key(srcId, line), 0);
+      queue.push({ id: srcId, line: line });
+    });
+
+    while (queue.length) {
+      let best = 0;
+      for (let i = 1; i < queue.length; i++) {
+        if (dist.get(key(queue[i].id, queue[i].line)) < dist.get(key(queue[best].id, queue[best].line))) best = i;
+      }
+      const cur = queue.splice(best, 1)[0];
+      const ck = key(cur.id, cur.line);
+      if (done.has(ck)) continue;
+      done.add(ck);
+
+      const idx = STATIONS[cur.id].positions[cur.line];
+      const order = LINE_ORDER[cur.line];
+      const nbrs = [];
+      if (idx > 0) nbrs.push({ id: order[idx - 1], line: cur.line, cost: 1 });
+      if (idx < order.length - 1) nbrs.push({ id: order[idx + 1], line: cur.line, cost: 1 });
+      STATIONS[cur.id].lines.forEach(function (l) {
+        if (l !== cur.line) nbrs.push({ id: cur.id, line: l, cost: TRANSFER_COST });
+      });
+
+      nbrs.forEach(function (n) {
+        const nk = key(n.id, n.line);
+        const nd = dist.get(ck) + n.cost;
+        if (!dist.has(nk) || nd < dist.get(nk)) {
+          dist.set(nk, nd);
+          prev.set(nk, cur);
+          queue.push({ id: n.id, line: n.line });
+        }
+      });
+    }
+
+    let end = null;
+    dst.lines.forEach(function (line) {
+      const k = key(dstId, line);
+      if (dist.has(k) && (end === null || dist.get(k) < dist.get(key(end.id, end.line)))) {
+        end = { id: dstId, line: line };
+      }
+    });
+    if (end === null) return { ok: false, error: 'NO_ROUTE' };
+
+    const path = [];
+    let node = end;
+    while (node) {
+      path.push(node);
+      node = prev.get(key(node.id, node.line));
+    }
+    path.reverse();
+
+    const rawLegs = [];
+    path.forEach(function (n) {
+      const last = rawLegs[rawLegs.length - 1];
+      if (!last || last.line !== n.line) rawLegs.push({ line: n.line, stationIds: [n.id] });
+      else last.stationIds.push(n.id);
+    });
+
+    const legs = rawLegs.map(function (leg) {
+      const order = LINE_ORDER[leg.line];
+      const a = STATIONS[leg.stationIds[0]].positions[leg.line];
+      const b = STATIONS[leg.stationIds[leg.stationIds.length - 1]].positions[leg.line];
+      const forward = b > a;
+      return {
+        line: leg.line,
+        lineName: LINE_NAMES[leg.line],
+        from: leg.stationIds[0],
+        to: leg.stationIds[leg.stationIds.length - 1],
+        stationIds: leg.stationIds,
+        stops: leg.stationIds.length - 1,
+        direction: forward ? 'forward' : 'reverse',
+        terminalId: forward ? order[order.length - 1] : order[0],
+        platform: PLATFORM[leg.line][forward ? 'forward' : 'reverse'],
+        distanceKm: lineDistanceKm(leg.line, a, b)
+      };
+    });
+
+    const stops = legs.reduce(function (sum, l) { return sum + l.stops; }, 0);
+    const hasInterchange = legs.length > 1;
+    const durationMins = hasInterchange
+      ? Math.max(MIN_INTERCHANGE_MINUTES, Math.round(stops * MINUTES_PER_STOP) + INTERCHANGE_MINUTES)
+      : Math.max(MIN_DIRECT_MINUTES, Math.round(stops * MINUTES_PER_STOP));
+
+    let distanceKm = 0;
+    for (let i = 0; i < legs.length; i++) {
+      if (legs[i].distanceKm === null) { distanceKm = null; break; }
+      distanceKm += legs[i].distanceKm;
+    }
+    if (distanceKm !== null) distanceKm = Math.round(distanceKm * 1000) / 1000;
+
+    const stationPath = [];
+    legs.forEach(function (leg) {
+      leg.stationIds.forEach(function (id) {
+        if (stationPath[stationPath.length - 1] !== id) stationPath.push(id);
+      });
+    });
+
+    return {
+      ok: true,
+      route: {
+        from: srcId,
+        to: dstId,
+        hasInterchange: hasInterchange,
+        interchangeId: hasInterchange ? legs[0].to : null,
+        stops: stops,
+        durationMins: durationMins,
+        baseFare: calculateFareByStops(stops),
+        distanceKm: distanceKm,
+        legs: legs,
+        path: stationPath
+      }
+    };
+  }
+
+  return {
+    LINES: LINES,
+    STATIONS: STATIONS,
+    PLATFORM: PLATFORM,
+    getStation: getStation,
+    listStations: listStations,
+    findRoute: findRoute,
+    calculateFareByStops: calculateFareByStops,
+    applyFareTier: applyFareTier,
+    fareFor: fareFor,
+    setSegmentDistances: setSegmentDistances
+  };
+});
+</script>
+
+<script>
+(function(){
+'use strict';
+const M=MetroCore,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+const SEGMENT_KM={orange:null,aqua:null};
+for(const l in SEGMENT_KM)if(SEGMENT_KM[l])M.setSegmentDistances(l,SEGMENT_KM[l]);
+
+const LC={orange:'var(--or)',aqua:'var(--aq)'};
+const TL={standard:'Regular',mahacard:'Maha Card −10%',student:'Student −30%'};
+const LANGS={en:'English',hi:'हिन्दी',mr:'मराठी'};
+const mem={};
+const store={
+  get(k){let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}return v??mem[k]??null},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({name:'',home:null,work:null,settings:{theme:'system',lang:'en',tier:'standard'},saved:[],history:[]});
+const S={user:null,d:null,from:null,to:null,route:null,tier:'standard',sel:null,qrPass:null};
+const save=()=>store.set('nm:d:'+S.user,S.d);
+const users=()=>store.get('nm:users')||{};
+const nm=id=>{const s=M.getStation(id);if(!s)return'';const l=S.d?S.d.settings.lang:'en';return(l!=='en'&&s[l])||s.name};
+const chipStyle=s=>'background:'+(s.lines.length>1?'linear-gradient(90deg,var(--or) 50%,var(--aq) 50%)':LC[s.lines[0]]);
+const lineWords=s=>s.lines.map(l=>M.LINES[l].name.replace(' Line','')).join(' and ');
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
+function arm(b,fn){
+  if(b.dataset.o){clearTimeout(+b.dataset.t);b.textContent=b.dataset.o;delete b.dataset.o;fn();return}
+  b.dataset.o=b.textContent;b.textContent='Tap again to confirm';
+  b.dataset.t=setTimeout(()=>{b.textContent=b.dataset.o;delete b.dataset.o},3000);
+}
+
+/* ============================================================================
+   RAAHI VOICE ASSISTANT ENGINE (EN / HI / MR + CODE-SWITCHED NLU + TTS/STT)
+   ============================================================================ */
+const V_I18N = {
+  en: {
+    langName: 'English (IN)',
+    speechCode: 'en-IN',
+    ready: 'Raahi Voice Assistant • Ready',
+    listening: 'Listening... Speak clearly',
+    speaking: 'Raahi speaking...',
+    listenBtn: 'Listen',
+    youSaid: 'You said',
+    pillsHd: 'Tap to simulate voice input (37 stations ready)',
+    dockHint: 'Tap mic: "Sitabuldi se Airport"',
+    dockHintLive: 'Listening now...',
+    welcome: 'Namaste! Welcome to Nagpur Metro. Tap the mic and tell me where you want to travel today.',
+    listenPrompt: 'I am listening. Please say your starting station and destination.',
+    ambTitle: 'Which station did you mean?',
+    ambSub: 'Speak the exact station name or tap a match below:',
+    confBadge: 'Confirm Voice Stations',
+    sayAgain: 'Say again',
+    yesShow: 'Yes, show route',
+    cancel: 'Cancel',
+    orangeLine: 'Orange Line',
+    aquaLine: 'Aqua Line',
+    noisy: 'Sorry, there was background noise and I could not catch that clearly. Please tap the mic and repeat your starting and destination stations.',
+    missingOne: (known, role) => role === 'source'
+      ? `I heard your destination is ${known}. Which station are you boarding from?`
+      : `I heard you are starting from ${known}. Where would you like to go?`,
+    ambiguous: term => `I found multiple stations matching "${term}". Please select or say the exact station name.`,
+    confirmStations: (src, dst) => `You want to travel from ${src} to ${dst}. Should I confirm these stations and show your route?`,
+    routeDirect: (src, dst, line, term, pf, stops, mins, fare) =>
+      `Route ready! Take the ${line} towards ${term} from Platform ${pf}. ${dst} is ${stops} stops away, taking about ${mins} minutes. Fare is rupees ${fare}. Say "add to history" or "save route", or book your QR pass below.`,
+    routeInterchange: (src, dst, l1, t1, pf1, l2, t2, pf2, stops, mins, fare) =>
+      `Route from ${src} to ${dst}: Board the ${l1} towards ${t1} from Platform ${pf1}. Change at Sitabuldi Interchange to the ${l2} towards ${t2} on Platform ${pf2}. Total ${stops} stops, around ${mins} minutes, fare rupees ${fare}. Say "add to history" or "save route" anytime.`,
+    booked: (src, dst, fare) => `Your Nagpur Metro QR pass from ${src} to ${dst} for rupees ${fare} is ready and logged in your trip history!`,
+    pills: [
+      { label: '"Mujhe Sitabuldi se Airport jaana hai"', text: 'Mujhe Sitabuldi se Airport jaana hai', tag: 'Direct' },
+      { label: '"Nagpur Railway Station se Zero Mile jana hai"', text: 'Nagpur Railway Station se Zero Mile Freedom Park jana hai', tag: 'Interchange' },
+      { label: '"Take me from Dharampeth College to Prajapati Nagar"', text: 'Take me from Dharampeth College to Prajapati Nagar', tag: 'Aqua Line' },
+      { label: '🔊 Noisy Background Test', text: '[Horn & Crowd Noise] ... se ... jana ...', tag: 'Noise', isNoise: true },
+      { label: '❓ Ambiguous "Airport" Test', text: 'Sitabuldi se Airport jaana hai', forceAmbiguous: 'airport', tag: 'Clarify' }
+    ]
+  },
+  hi: {
+    langName: 'हिन्दी (IN)',
+    speechCode: 'hi-IN',
+    ready: 'राही वॉइस सहायक • तैयार',
+    listening: 'सुन रहा हूँ... स्पष्ट बोलें',
+    speaking: 'राही बोल रहा है...',
+    listenBtn: 'सुनें',
+    youSaid: 'आपने कहा',
+    pillsHd: 'आवाज़ टेस्ट करने के लिए टैप करें (37 स्टेशन)',
+    dockHint: 'माइक दबाएं: "सीताबर्डी से एयरपोर्ट"',
+    dockHintLive: 'सुन रहा हूँ...',
+    welcome: 'नमस्ते! नागपुर मेट्रो में आपका स्वागत है। माइक दबाएं और बताएं कि आप कहाँ से कहाँ जाना चाहते हैं।',
+    listenPrompt: 'मैं सुन रहा हूँ। कृपया अपना शुरुआती और गंतव्य स्टेशन बोलें।',
+    ambTitle: 'आपका मतलब कौन सा स्टेशन है?',
+    ambSub: 'सही स्टेशन का नाम बोलें या नीचे विकल्प चुनें:',
+    confBadge: 'स्टेशनों की पुष्टि करें',
+    sayAgain: 'फिर से बोलें',
+    yesShow: 'हाँ, मार्ग दिखाएं',
+    cancel: 'रद्द करें',
+    orangeLine: 'ऑरेंज लाइन',
+    aquaLine: 'एक्वा लाइन',
+    noisy: 'माफ़ कीजिए, आसपास शोर होने के कारण आवाज़ स्पष्ट नहीं सुनाई दी। कृपया माइक दबाकर फिर से स्टेशन का नाम बोलें।',
+    missingOne: (known, role) => role === 'source'
+      ? `मैंने सुना कि आपको ${known} जाना है। आप किस स्टेशन से मेट्रो लेंगे?`
+      : `आप ${known} से यात्रा शुरू कर रहे हैं। आपको किस स्टेशन तक जाना है?`,
+    ambiguous: term => `"${term}" से मिलते-जुलते एक से ज़्यादा स्टेशन हैं। कृपया सही स्टेशन चुनें या बोलें।`,
+    confirmStations: (src, dst) => `आप ${src} से ${dst} जाना चाहते हैं। क्या मैं इन स्टेशनों की पुष्टि करूँ और मार्ग दिखाऊँ?`,
+    routeDirect: (src, dst, line, term, pf, stops, mins, fare) =>
+      `ठीक है! प्लेटफ़ॉर्म ${pf} से ${term} की ओर जाने वाली ${line} लें। ${dst} ${stops} स्टॉप दूर है और लगभग ${mins} मिनट लगेंगे। किराया ${fare} रुपये है। यात्रा जोड़ने के लिए "कन्फर्म" या "सेव" बोलें।`,
+    routeInterchange: (src, dst, l1, t1, pf1, l2, t2, pf2, stops, mins, fare) =>
+      `${src} से ${dst} का मार्ग: पहले प्लेटफ़ॉर्म ${pf1} से ${t1} की ओर ${l1} लें। सीताबर्डी इंटरचेंज पर उतरें और प्लेटफ़ॉर्म ${pf2} से ${t2} की ओर ${l2} बदलें। कुल ${stops} स्टॉप, लगभग ${mins} मिनट, किराया ${fare} रुपये।`,
+    booked: (src, dst, fare) => `${src} से ${dst} के लिए ${fare} रुपये का आपका QR पास तैयार है और यात्रा इतिहास में जोड़ दिया गया है!`,
+    pills: [
+      { label: '"मुझे सीताबर्डी से एयरपोर्ट जाना है"', text: 'Mujhe Sitabuldi se Airport jaana hai', tag: 'सीधी लाइन' },
+      { label: '"नागपुर रेलवे स्टेशन से झीरो माइल जाना है"', text: 'Nagpur Railway Station se Zero Mile Freedom Park jana hai', tag: 'इंटरचेंज' },
+      { label: '"धरमपेठ कॉलेज से प्रजापती नगर जाना है"', text: 'Dharampeth College se Prajapati Nagar jana hai', tag: 'एक्वा लाइन' },
+      { label: '🔊 शोर / अस्पष्ट आवाज़ टेस्ट', text: '[Horn & Crowd Noise] ... से ... जाना ...', tag: 'शोर टेस्ट', isNoise: true },
+      { label: '❓ "एयरपोर्ट" स्टेशन स्पष्टीकरण', text: 'Sitabuldi se Airport jaana hai', forceAmbiguous: 'airport', tag: 'विकल्प चुनें' }
+    ]
+  },
+  mr: {
+    langName: 'मराठी (IN)',
+    speechCode: 'mr-IN',
+    ready: 'राही व्हॉइस सहाय्यक • तयार',
+    listening: 'ऐकत आहे... स्पष्ट बोला',
+    speaking: 'राही बोलत आहे...',
+    listenBtn: 'ऐका',
+    youSaid: 'तुम्ही म्हणालात',
+    pillsHd: 'आवाज तपासण्यासाठी टॅप करा (37 स्टेशन्स)',
+    dockHint: 'माईक दाबा: "सीताबर्डीवरून एअरपोर्ट"',
+    dockHintLive: 'ऐकत आहे...',
+    welcome: 'नमस्कार! नागपूर मेट्रोमध्ये तुमचे स्वागत आहे। माईक दाबा आणि तुम्हाला कुठून कुठे जायचे आहे ते सांगा.',
+    listenPrompt: 'मी ऐकत आहे. कृपया तुमचे सुरुवातीचे आणि पोहोचण्याचे स्टेशन सांगा.',
+    ambTitle: 'तुम्हाला कोणते स्टेशन म्हणायचे आहे?',
+    ambSub: 'अचूक स्टेशनचे नाव बोला किंवा खालील पर्याय निवडा:',
+    confBadge: 'स्टेशनची खात्री करा',
+    sayAgain: 'पुन्हा बोला',
+    yesShow: 'हो, मार्ग दाखवा',
+    cancel: 'रद्द करा',
+    orangeLine: 'ऑरेंज लाईन',
+    aquaLine: 'ॲक्वा लाईन',
+    noisy: 'माफ करा, आजूबाजूच्या गोंगाटामुळे आवाज स्पष्ट ऐकू आला नाही. कृपया माईक दाबून पुन्हा स्टेशनचे नाव सांगा.',
+    missingOne: (known, role) => role === 'source'
+      ? `तुम्हाला ${known} येथे जायचे आहे हे समजले. तुम्ही कोणत्या स्टेशनवरून बसणार आहात?`
+      : `तुम्ही ${known} येथून प्रवास सुरू करत आहात. तुम्हाला कोणत्या स्टेशनवर जायचे आहे?`,
+    ambiguous: term => `"${term}" नावाची एकापेक्षा जास्त स्टेशन्स आहेत. कृपया योग्य स्टेशन निवडा किंवा बोला.`,
+    confirmStations: (src, dst) => `तुम्हाला ${src} येथून ${dst} येथे जायचे आहे. मी या स्टेशनची खात्री करून मार्ग दाखवू का?`,
+    routeDirect: (src, dst, line, term, pf, stops, mins, fare) =>
+      `ठीक आहे! प्लॅटफॉर्म ${pf} वरून ${term} कडे जाणारी ${line} पकडा. ${dst} हे स्टेशन ${stops} थांबे पुढे असून साधारण ${mins} मिनिटे लागतील. तिकीट दर ${fare} रुपये आहे. तिकीट बुक करण्यासाठी "कन्फर्म" बोला.`,
+    routeInterchange: (src, dst, l1, t1, pf1, l2, t2, pf2, stops, mins, fare) =>
+      `${src} ते ${dst} चा मार्ग: प्रथम प्लॅटफॉर्म ${pf1} वरून ${t1} कडे जाणारी ${l1} पकडा. सीताबर्डी इंटरचेंज येथे उतरा आणि प्लॅटफॉर्म ${pf2} वरून ${t2} कडे जाणारी ${l2} बदला. एकूण ${stops} थांबे, साधारण ${mins} मिनिटे, दर ${fare} रुपये.`,
+    booked: (src, dst, fare) => `${src} ते ${dst} साठी ${fare} रुपयांचा तुमचा QR पास तयार आहे आणि प्रवास इतिहासात नोंदवला आहे!`,
+    pills: [
+      { label: '"मला लोकमान्य नगरपासून खापरीला जायचे आहे"', text: 'Mala Lokmanya Nagar pasun Khapri la jayche aahe', tag: 'इंटरचेंज' },
+      { label: '"सीताबर्डीवरून एअरपोर्टला जायचे आहे"', text: 'Mujhe Sitabuldi se Airport jaana hai', tag: 'थेट मार्ग' },
+      { label: '"नागपूर रेल्वे स्थानक ते झिरो माइल"', text: 'Nagpur Railway Station se Zero Mile Freedom Park jana hai', tag: 'इंटरचेंज' },
+      { label: '🔊 गोंगाट / अस्पष्ट आवाज टेस्ट', text: '[Horn & Crowd Noise] ... पासून ... जायचे ...', tag: 'गोंगाट टेस्ट', isNoise: true },
+      { label: '❓ "एअरपोर्ट" स्टेशन स्पष्टीकरण', text: 'Sitabuldi se Airport jaana hai', forceAmbiguous: 'airport', tag: 'पर्याय निवडा' }
+    ]
+  }
+};
+
+const V = {
+  step: 'idle', // 'idle' | 'ambiguous' | 'confirm_stations' | 'route_shown'
+  listening: false,
+  speaking: false,
+  muted: false,
+  lastText: '',
+  pendingSrc: null,
+  pendingDst: null,
+  partialId: null,
+  partialRole: null, // 'source' | 'dest'
+  rec: null
+};
+
+const vLang = () => (S.d && S.d.settings && S.d.settings.lang) || 'en';
+const vt = () => V_I18N[vLang()] || V_I18N.en;
+
+function vSpeak(text, silentVisualOnly) {
+  V.lastText = text;
+  $('#v-msg').textContent = text;
+  if (silentVisualOnly || V.muted || !('speechSynthesis' in window)) {
+    vWave(true);
+    setTimeout(() => vWave(false), Math.min(3200, Math.max(1200, text.length * 38)));
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const code = vt().speechCode;
+    u.lang = code;
+    u.rate = 0.98;
+    u.pitch = 1.02;
+    const voices = window.speechSynthesis.getVoices();
+    const exact = voices.find(v => v.lang.toLowerCase() === code.toLowerCase());
+    const inVoice = voices.find(v => v.lang.toLowerCase().includes('in'));
+    if (exact) u.voice = exact;
+    else if (inVoice) u.voice = inVoice;
+
+    u.onstart = () => { V.speaking = true; vSyncStatus(); vWave(true); };
+    u.onend = () => { V.speaking = false; vSyncStatus(); vWave(false); };
+    u.onerror = () => { V.speaking = false; vSyncStatus(); vWave(false); };
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    vWave(false);
+  }
+}
+
+function vWave(on) {
+  $('#v-wave').classList.toggle('on', !!on);
+}
+
+function vSyncStatus() {
+  const t = vt();
+  const dot = $('#v-dot'), st = $('#v-status'), mic = $('#v-mic'), ring = $('#v-mic-ring'), hint = $('#v-dock-hint');
+  if (V.listening) {
+    dot.classList.add('live');
+    st.textContent = t.listening;
+    mic.classList.add('listening');
+    ring.hidden = false;
+    hint.textContent = t.dockHintLive;
+  } else if (V.speaking) {
+    dot.classList.add('live');
+    st.textContent = t.speaking;
+    mic.classList.remove('listening');
+    ring.hidden = true;
+    hint.textContent = t.dockHint;
+  } else {
+    dot.classList.remove('live');
+    st.textContent = t.ready;
+    mic.classList.remove('listening');
+    ring.hidden = true;
+    hint.textContent = t.dockHint;
+  }
+}
+
+function vSyncUI(speakWelcome) {
+  const l = vLang(), t = vt();
+  $$('#v-langs button').forEach(b => b.classList.toggle('on', b.dataset.vlang === l));
+  $('#v-replay-lbl').textContent = t.listenBtn;
+  $('#v-lang-tag').textContent = 'Voice: ' + t.langName;
+  $('#v-said-lbl').textContent = t.youSaid;
+  $('#v-pills-hd').textContent = t.pillsHd;
+  $('#v-amb-title').textContent = t.ambTitle;
+  $('#v-amb-sub').textContent = t.ambSub;
+  $('#v-conf-badge').textContent = t.confBadge;
+  $('#v-conf-no').textContent = t.sayAgain;
+  $('#v-conf-yes').textContent = t.yesShow;
+  $('#v-conf-cancel').textContent = t.cancel;
+
+  $('#v-pills').innerHTML = t.pills.map((p, i) => {
+    const cls = p.isNoise ? 'v-pill noise' : p.forceAmbiguous ? 'v-pill amb' : 'v-pill';
+    return `<button type="button" class="${cls}" data-pi="${i}"><span>${esc(p.label)}</span><small>${esc(p.tag)}</small></button>`;
+  }).join('');
+
+  vSyncStatus();
+  if (speakWelcome) vSpeak(t.welcome);
+  else if (!V.lastText) $('#v-msg').textContent = t.welcome;
+}
+
+function vInitRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.continuous = false;
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+  r.onstart = () => { V.listening = true; vSyncStatus(); };
+  r.onresult = e => {
+    V.listening = false;
+    vSyncStatus();
+    vHandleUtterance(e.results[0][0].transcript, { mode: 'Live Mic' });
+  };
+  r.onerror = () => {
+    V.listening = false;
+    vSyncStatus();
+    vSpeak(vt().noisy);
+  };
+  r.onend = () => { V.listening = false; vSyncStatus(); };
+  return r;
+}
+
+function vToggleMic() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if ($('#v-plan').hidden) go('plan');
+  if (!V.rec) V.rec = vInitRec();
+  if (!V.rec) {
+    V.listening = true;
+    vSyncStatus();
+    vSpeak(vt().listenPrompt);
+    setTimeout(() => { V.listening = false; vSyncStatus(); }, 2000);
+    return;
+  }
+  if (V.listening) {
+    V.rec.stop();
+    V.listening = false;
+    vSyncStatus();
+  } else {
+    V.rec.lang = vt().speechCode;
+    try { V.rec.start(); } catch (e) { V.listening = false; vSyncStatus(); }
+  }
+}
+
+function vMatchStations(rawText) {
+  const text = rawText.toLowerCase().trim();
+  const candidates = [];
+  M.listStations().forEach(st => {
+    const terms = [st.name.toLowerCase(), st.hi.toLowerCase(), st.mr.toLowerCase(), ...st.aliases.map(a => a.toLowerCase())];
+    terms.forEach(term => candidates.push({ st, term }));
+  });
+  candidates.sort((a, b) => b.term.length - a.term.length);
+
+  const found = [];
+  candidates.forEach(({ st, term }) => {
+    const idx = text.indexOf(term);
+    if (idx !== -1 && !found.some(f => f.st.id === st.id)) {
+      found.push({ st, idx, term });
+    }
+  });
+  found.sort((a, b) => a.idx - b.idx);
+  return found;
+}
+
+function vHideBoxes() {
+  $('#v-amb').hidden = true;
+  $('#v-confirm').hidden = true;
+}
+
+function vShowAmbiguity(term, list) {
+  const t = vt();
+  vHideBoxes();
+  V.step = 'ambiguous';
+  $('#v-amb-opts').innerHTML = list.map(st => {
+    const lineTag = st.lines.length > 1 ? 'Orange / Aqua' : (st.lines[0] === 'orange' ? t.orangeLine : t.aquaLine);
+    return `<button type="button" class="v-opt" data-sid="${st.id}"><span><i class="ch" style="${chipStyle(st)}"></i> ${esc(nm(st.id))} <span class="mute xs">(${esc(st.name)})</span></span><small class="mute">${lineTag}</small></button>`;
+  }).join('');
+  $('#v-amb').hidden = false;
+  vSpeak(t.ambiguous(term));
+}
+
+function vPromptConfirm(srcId, dstId) {
+  const t = vt();
+  vHideBoxes();
+  V.step = 'confirm_stations';
+  V.pendingSrc = srcId;
+  V.pendingDst = dstId;
+  $('#v-conf-summary').innerHTML = `${esc(nm(srcId))} <span class="mute">→</span> ${esc(nm(dstId))}`;
+  $('#v-confirm').hidden = false;
+  vSpeak(t.confirmStations(nm(srcId), nm(dstId)));
+}
+
+function vCommitRoute(srcId, dstId) {
+  vHideBoxes();
+  V.step = 'route_shown';
+  V.pendingSrc = null;
+  V.pendingDst = null;
+  S.qrPass = null;
+  S.from = srcId;
+  S.to = dstId;
+  plan();
+
+  const r = S.route;
+  if (!r || !r.ok) {
+    vSpeak(vt().noisy);
+    return;
+  }
+  const R = r.route, t = vt(), fare = M.fareFor(R, S.tier);
+  const l1 = R.legs[0], l1Name = l1.line === 'orange' ? t.orangeLine : t.aquaLine;
+  if (!R.hasInterchange) {
+    vSpeak(t.routeDirect(nm(R.from), nm(R.to), l1Name, nm(l1.terminalId), l1.platform, R.stops, R.durationMins, fare));
+  } else {
+    const l2 = R.legs[1], l2Name = l2.line === 'orange' ? t.orangeLine : t.aquaLine;
+    vSpeak(t.routeInterchange(nm(R.from), nm(R.to), l1Name, nm(l1.terminalId), l1.platform, l2Name, nm(l2.terminalId), l2.platform, R.stops, R.durationMins, fare));
+  }
+}
+
+function vHandleUtterance(transcript, opts = {}) {
+  const t = vt();
+  $('#v-said').hidden = false;
+  $('#v-said-txt').textContent = transcript;
+  $('#v-said-mode').textContent = opts.mode || 'Voice';
+
+  const lower = transcript.toLowerCase();
+  const matches = vMatchStations(transcript);
+
+  // Voice confirmation / action commands when no new station names are spoken
+  const yesWords = ['yes','confirm','ok','okay','sure','proceed','book','ticket','pass','haan','ha','sahi','karo','ho','barobar','kara','हाँ','सही','बुक','हो','बरोबर'];
+  const noWords = ['no','change','wrong','cancel','repeat','nahi','galat','badlo','chuk','नहीं','गलत','नाही'];
+  const saveWords = ['save','bookmark','favorite','favourite','सेव','जतन'];
+  const histWords = ['history','log','add','book','ticket','qr','pass','बुक','तिकीट'];
+
+  if (matches.length === 0) {
+    if (V.step === 'confirm_stations' && yesWords.some(w => lower.includes(w))) {
+      vCommitRoute(V.pendingSrc, V.pendingDst);
+      return;
+    }
+    if ((V.step === 'confirm_stations' || V.step === 'route_shown') && noWords.some(w => lower.includes(w))) {
+      vHideBoxes();
+      V.step = 'idle';
+      S.from = S.to = S.qrPass = null;
+      plan();
+      vSpeak(t.listenPrompt);
+      return;
+    }
+    if (S.route && S.route.ok) {
+      if (saveWords.some(w => lower.includes(w))) {
+        triggerRouteAction('save');
+        vSpeak('Route saved to your saved routes.');
+        return;
+      }
+      if (histWords.some(w => lower.includes(w))) {
+        triggerRouteAction('book');
+        return;
+      }
+    }
+  }
+
+  // Noise / unclear check
+  if (opts.isNoise || lower.includes('[horn') || lower.replace(/[^a-z\u0900-\u097F]/g, '').length < 4) {
+    vHideBoxes();
+    V.step = 'idle';
+    vSpeak(t.noisy);
+    return;
+  }
+
+  // Forced ambiguity demo
+  if (opts.forceAmbiguous === 'airport') {
+    V.partialId = 'sitabuldi';
+    V.partialRole = 'dest';
+    vShowAmbiguity('Airport', M.listStations().filter(s => s.id.includes('airport')));
+    return;
+  }
+
+  // Generic "square" / "chowk" ambiguity
+  if (matches.length === 0 && (lower.includes('square') || lower.includes('chowk') || lower.includes('चौक'))) {
+    vShowAmbiguity('Square / Chowk', M.listStations().filter(s => s.id.includes('square')).slice(0, 4));
+    return;
+  }
+
+  if (matches.length === 0) {
+    vHideBoxes();
+    V.step = 'idle';
+    vSpeak(t.noisy);
+    return;
+  }
+
+  // Resolve pending single-station follow-up
+  if (V.partialId && matches.length === 1) {
+    const chosen = matches[0].st.id;
+    const srcId = V.partialRole === 'dest' ? V.partialId : chosen;
+    const dstId = V.partialRole === 'dest' ? chosen : V.partialId;
+    V.partialId = null;
+    V.partialRole = null;
+    if (srcId === dstId) { vSpeak(t.noisy); return; }
+    vPromptConfirm(srcId, dstId);
+    return;
+  }
+
+  // Single station spoken
+  if (matches.length === 1) {
+    const single = matches[0].st;
+    if (single.id === 'airport' && !lower.includes('south') && !lower.includes('new')) {
+      V.partialRole = 'dest';
+      vShowAmbiguity('Airport', M.listStations().filter(s => s.id.includes('airport')));
+      return;
+    }
+    const isOrigin = /\b(from|se|pasun)\b/.test(lower) || lower.includes('पासून') || lower.includes('वरून') || lower.includes('से');
+    V.partialId = single.id;
+    V.partialRole = isOrigin ? 'dest' : 'source';
+    vHideBoxes();
+    vSpeak(t.missingOne(nm(single.id), V.partialRole));
+    return;
+  }
+
+  // Two or more stations detected: handle "to X from Y" vs "from X to Y"
+  let src = matches[0].st.id;
+  let dst = matches[1].st.id;
+  const toIdx = lower.search(/\b(to|tak|la)\b/);
+  const fromIdx = lower.search(/\b(from|se|pasun)\b/);
+  if (toIdx !== -1 && fromIdx !== -1 && toIdx < fromIdx) {
+    src = matches[1].st.id;
+    dst = matches[0].st.id;
+  }
+  if (src === dst) { vSpeak(t.noisy); return; }
+  V.partialId = null;
+  vPromptConfirm(src, dst);
+}
+
+/* ---------- station search ---------- */
+function search(q){
+  q=q.trim().toLowerCase().replace(/\bchowk\b/g,'square');
+  const all=M.listStations();
+  if(!q)return all.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  return all.map(s=>{
+    let best=0;
+    [s.name,s.hi,s.mr,...s.aliases].forEach(t=>{
+      t=t.toLowerCase();
+      const v=t===q?100:t.startsWith(q)?80:(' '+t).includes(' '+q)?60:t.includes(q)?40:0;
+      if(v>best)best=v;
+    });
+    return{s,best};
+  }).filter(x=>x.best).sort((a,b)=>b.best-a.best||a.s.name.localeCompare(b.s.name)).map(x=>x.s);
+}
+
+/* ---------- station pickers ---------- */
+const ROLES={
+  from:{get:()=>S.from,set:id=>{S.from=id;S.qrPass=null;plan()}},
+  to:{get:()=>S.to,set:id=>{S.to=id;S.qrPass=null;plan()}},
+  home:{get:()=>S.d.home,set:id=>{S.d.home=id;save();renderQuick()}},
+  work:{get:()=>S.d.work,set:id=>{S.d.work=id;save();renderQuick()}}
+};
+const PK=[];
+function initPicker(el){
+  const R=ROLES[el.dataset.role];
+  el.insertAdjacentHTML('afterbegin','<label>'+el.dataset.label+'</label><div class="ip"><i class="ch"></i><input autocomplete="off" spellcheck="false" placeholder="Type a station name" aria-label="'+el.dataset.label+'"><button class="x" aria-label="Clear">×</button></div><ul class="dd" hidden></ul>');
+  const inp=el.querySelector('input'),dd=el.querySelector('ul'),ch=el.querySelector('.ch');
+  let items=[],hi=0;
+  const draw=()=>{dd.innerHTML=items.length?items.map((s,i)=>'<li data-i="'+i+'" class="'+(i===hi?'on':'')+'"><i class="ch" style="'+chipStyle(s)+'"></i>'+esc(nm(s.id))+'<small>'+lineWords(s)+'</small></li>').join(''):'<li class="none">No station matches “'+esc(inp.value)+'”</li>'};
+  const open=()=>{items=search(inp.value);hi=0;draw();dd.hidden=false};
+  const pick=s=>{dd.hidden=true;R.set(s.id);inp.blur()};
+  inp.addEventListener('focus',()=>{inp.select();open()});
+  inp.addEventListener('input',open);
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();if(dd.hidden)open();
+      hi=(hi+(e.key==='ArrowDown'?1:-1)+items.length)%Math.max(items.length,1);draw();
+      const o=dd.querySelector('.on');if(o)o.scrollIntoView({block:'nearest'});
+    }else if(e.key==='Enter'&&items[hi]){e.preventDefault();pick(items[hi])}
+    else if(e.key==='Escape')inp.blur();
+  });
+  inp.addEventListener('blur',()=>{dd.hidden=true;el.sync()});
+  dd.addEventListener('pointerdown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();pick(items[+li.dataset.i])}});
+  el.querySelector('.x').addEventListener('click',()=>R.set(null));
+  el.sync=()=>{
+    if(document.activeElement===inp)return;
+    const id=R.get(),s=id&&M.getStation(id);
+    inp.value=s?nm(id):'';ch.style.cssText=s?chipStyle(s):'background:var(--line)';
+  };
+  PK.push(el);
+}
+
+/* ---------- planner ---------- */
+function plan(){
+  S.route=S.from&&S.to?M.findRoute(S.from,S.to):null;
+  PK.forEach(p=>p.sync());renderResult();renderMap(true);
+}
+function renderQuick(){
+  const d=S.d;
+  $('#quick').innerHTML=d.home&&d.work?'<button class="ghost" data-q="hw">Home to work</button><button class="ghost" data-q="wh">Work to home</button>':'';
+}
+function renderResult(){
+  const el=$('#result'),r=S.route;
+  if(!r){el.innerHTML='<p class="mute" style="margin:0">Pick a starting station and a destination, speak to Raahi, or tap two stations on the map.</p>';return}
+  if(!r.ok){el.innerHTML='<p class="mute" style="margin:0">Start and destination are the same station. Pick a different destination.</p>';return}
+  const R=r.route,fare=M.fareFor(R,S.tier),sv=S.d.saved.some(x=>x.from===R.from&&x.to===R.to);
+  let qrHTML='';
+  if(S.qrPass && S.qrPass.from===R.from && S.qrPass.to===R.to){
+    qrHTML='<div class="qr-pass"><div style="display:flex;justify-content:space-between;align-items:center"><b>Maha Metro QR Pass Ready</b><span class="xs" style="font-weight:700;color:var(--ok)">ID: '+esc(S.qrPass.code)+'</span></div>'
+      +'<div class="qr-flex"><div class="qr-box"><svg width="68" height="68" viewBox="0 0 100 100" fill="currentColor"><rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/><rect x="17" y="17" width="11" height="11"/><rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/><rect x="72" y="17" width="11" height="11"/><rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="6"/><rect x="17" y="72" width="11" height="11"/><rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="12"/><rect x="42" y="42" width="16" height="16" rx="2"/><rect x="12" y="45" width="12" height="6"/><rect x="66" y="44" width="10" height="6"/><rect x="44" y="66" width="8" height="10"/><rect x="58" y="72" width="12" height="6"/><rect x="76" y="66" width="14" height="8"/><rect x="66" y="82" width="24" height="8"/></svg></div>'
+      +'<div class="sm"><div><b>'+esc(nm(R.from))+'</b> → <b>'+esc(nm(R.to))+'</b></div><div class="mute">Platform '+R.legs[0].platform+' ('+R.legs[0].lineName+')</div><div style="margin-top:4px;font-weight:800;color:var(--ok)">Paid ₹'+S.qrPass.fare+' ('+esc(TL[S.qrPass.tier])+')</div></div></div></div>';
+  }
+  el.innerHTML='<div class="sum"><div><span class="big">'+R.durationMins+'</span> min</div><div><span class="big">'+R.stops+'</span> '+(R.stops===1?'stop':'stops')+'</div><div><span class="big">₹'+fare+'</span>'+(fare<R.baseFare?' <s class="mute">₹'+R.baseFare+'</s>':'')+'</div>'+(R.distanceKm!=null?'<div><span class="big">'+R.distanceKm.toFixed(1)+'</span> km</div>':'')+'</div>'
+  +'<div class="seg">'+Object.keys(TL).map(k=>'<button data-tier="'+k+'" class="'+(k===S.tier?'on':'')+'">'+TL[k]+'</button>').join('')+'</div>'
+  +'<ol class="legs">'+R.legs.map((l,i)=>{
+    const mid=l.stationIds.slice(1,-1),km=l.distanceKm!=null?', '+l.distanceKm.toFixed(1)+' km':'';
+    return(i?'<li class="chg">Change lines at <b>'+esc(nm(l.from))+'</b></li>':'')
+    +'<li class="leg" style="--c:'+LC[l.line]+'"><div class="lh"><span class="tag" style="background:'+LC[l.line]+'">'+l.lineName+'</span> toward <b>'+esc(nm(l.terminalId))+'</b>, platform '+l.platform+'</div>'
+    +'<div class="n">'+esc(nm(l.from))+'</div>'
+    +(mid.length?'<details class="mid"><summary>'+l.stops+' stops'+km+'</summary><ul>'+mid.map(id=>'<li>'+esc(nm(id))+'</li>').join('')+'</ul></details>':'<div class="mid">1 stop'+km+'</div>')
+    +'<div class="n">'+esc(nm(l.to))+'</div></li>';
+  }).join('')+'</ol>'
+  +qrHTML
+  +'<div class="row"><button class="btn" data-act="book">Book QR &amp; log trip</button><button class="ghost" data-act="go">Add to history</button><button class="ghost" data-act="save">'+(sv?'Saved':'Save route')+'</button></div>';
+}
+
+function triggerRouteAction(act){
+  const R=S.route&&S.route.ok&&S.route.route;if(!R)return;
+  const fare=M.fareFor(R,S.tier);
+  if(act==='save'){
+    const i=S.d.saved.findIndex(x=>x.from===R.from&&x.to===R.to);
+    if(i>=0){S.d.saved.splice(i,1);toast('Removed from saved routes.')}
+    else{S.d.saved.unshift({id:Date.now(),from:R.from,to:R.to});toast('Route saved.')}
+    save();renderResult();
+  }else if(act==='go'||act==='book'){
+    S.d.history.unshift({id:Date.now(),at:new Date().toISOString(),from:R.from,to:R.to,tier:S.tier,fare,stops:R.stops,mins:R.durationMins,lines:R.legs.map(l=>l.line)});
+    S.d.history=S.d.history.slice(0,200);save();
+    if(act==='book'){
+      S.qrPass={from:R.from,to:R.to,fare,tier:S.tier,code:'NGP-'+Math.floor(1000+Math.random()*9000)};
+      renderResult();
+      toast('QR pass generated & added to trip history.');
+      vSpeak(vt().booked(nm(R.from),nm(R.to),fare));
+    }else{
+      toast('Added to trip history.');
+    }
+  }
+}
+
+/* ---------- map ---------- */
+const GEO={};
+M.LINES.orange.stationIds.forEach((id,i)=>GEO[id]={x:520,y:40+i*34});
+M.LINES.aqua.stationIds.forEach((id,i)=>{if(id!=='sitabuldi')GEO[id]={x:880-i*40,y:278}});
+const svg=$('#map'),V0=[0,0,1000,680];let vb=V0.slice();
+const setVB=()=>svg.setAttribute('viewBox',vb.join(' '));
+function clamp(){vb[2]=Math.min(Math.max(vb[2],250),1000);vb[3]=vb[2]*.68;vb[0]=Math.max(0,Math.min(vb[0],1000-vb[2]));vb[1]=Math.max(0,Math.min(vb[1],680-vb[3]))}
+function zoom(f,cx,cy){
+  const[x,y,w,h]=vb;cx=cx??x+w/2;cy=cy??y+h/2;
+  const nw=Math.min(Math.max(w*f,250),1000),nh=nw*.68;
+  vb=[cx-(cx-x)*nw/w,cy-(cy-y)*nh/h,nw,nh];clamp();setVB();
+}
+function fit(ids){
+  if(!ids||!ids.length){vb=V0.slice();return}
+  const xs=ids.map(i=>GEO[i].x),ys=ids.map(i=>GEO[i].y);
+  const x0=Math.min(...xs)-110,x1=Math.max(...xs)+160,y0=Math.min(...ys)-110,y1=Math.max(...ys)+110,k=1000/680;
+  let w=x1-x0,h=y1-y0;if(w/h<k)w=h*k;else h=w/k;
+  w=Math.min(w,1000);h=w/k;vb=[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h];clamp();
+}
+const pts=ids=>ids.map(i=>GEO[i].x+','+GEO[i].y).join(' ');
+function label(s){
+  const g=GEO[s.id],t=esc(nm(s.id));let a;
+  if(s.isInterchange)a='x="'+(g.x-14)+'" y="'+(g.y-14)+'" text-anchor="end"';
+  else if(s.lines[0]==='orange')a='x="'+(g.x+13)+'" y="'+(g.y+4)+'"';
+  else if(g.x>GEO.sitabuldi.x)a='transform="translate('+(g.x+3)+','+(g.y-12)+') rotate(-40)"';
+  else a='transform="translate('+(g.x+3)+','+(g.y+14)+') rotate(-40)" text-anchor="end"';
+  return'<text class="lb" '+a+'>'+t+'</text>';
+}
+function renderMap(doFit){
+  const R=S.route&&S.route.ok?S.route.route:null,on=new Set(R?R.path:[]);
+  if(doFit){fit(R?R.path:null);setVB()}
+  const ends=new Set(['automotive-square','khapri','prajapati-nagar','lokmanya-nagar']);
+  let h='',lab='';
+  ['orange','aqua'].forEach(l=>{h+='<polyline class="base l-'+l+'" style="opacity:'+(R?0.3:1)+'" points="'+pts(M.LINES[l].stationIds)+'"/>'});
+  if(R)R.legs.forEach(l=>{const p=pts(l.stationIds);h+='<polyline class="case" points="'+p+'"/><polyline class="hot l-'+l.line+'" points="'+p+'"/>'});
+  M.listStations().forEach(s=>{
+    const g=GEO[s.id],isOn=on.has(s.id),isEnd=s.id===S.from||s.id===S.to,sel=s.id===S.sel;
+    const rad=isEnd?10:s.isInterchange?8:isOn?6.5:4.5;
+    h+='<g class="st l-'+s.lines[0]+(s.isInterchange?' ix':'')+(isOn?' on':'')+(isEnd?' end':'')+'" data-id="'+s.id+'" tabindex="0" role="button" aria-label="'+esc(nm(s.id))+'"><circle class="hit" cx="'+g.x+'" cy="'+g.y+'" r="13"/><circle class="dot" cx="'+g.x+'" cy="'+g.y+'" r="'+rad+'"/>'
+      +(isEnd?'<text class="ab" x="'+g.x+'" y="'+(g.y+4)+'" text-anchor="middle">'+(s.id===S.from?'A':'B')+'</text>':'')+'<title>'+esc(nm(s.id))+'</title></g>';
+    if(isOn||ends.has(s.id)||s.isInterchange||sel)lab+=label(s);
+  });
+  svg.innerHTML=h+lab;
+  renderSel();
+}
+function renderSel(){
+  const el=$('#sel');
+  if(!S.sel){el.hidden=true;return}
+  const s=M.getStation(S.sel);el.hidden=false;
+  el.innerHTML='<div><i class="ch" style="'+chipStyle(s)+'"></i> <b>'+esc(nm(s.id))+'</b> <span class="mute sm">'+lineWords(s)+'</span></div><div class="row"><button class="ghost" data-s="from">Start here</button><button class="ghost" data-s="to">Go here</button><button class="ghost" data-s="x" aria-label="Close">×</button></div>';
+}
+let drag=null,moved=false;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:vb.slice()};moved=false});
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const r=svg.getBoundingClientRect(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+  if(!moved)return;
+  vb[0]=drag.vb[0]-dx*vb[2]/r.width;vb[1]=drag.vb[1]-dy*vb[3]/r.height;clamp();setVB();
+});
+window.addEventListener('pointerup',()=>{drag=null});
+svg.addEventListener('wheel',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;
+  e.preventDefault();const r=svg.getBoundingClientRect();
+  zoom(e.deltaY>0?1.15:.87,vb[0]+(e.clientX-r.left)/r.width*vb[2],vb[1]+(e.clientY-r.top)/r.height*vb[3]);
+},{passive:false});
+function pickStation(g){if(g&&!moved){S.sel=g.dataset.id;renderMap()}}
+svg.addEventListener('click',e=>pickStation(e.target.closest('.st')));
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.st');if(g){e.preventDefault();pickStation(g)}}});
+$('#zi').onclick=()=>zoom(.7);$('#zo').onclick=()=>zoom(1.4);$('#zf').onclick=()=>renderMap(true);
+$('#sel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=S.sel,k=b.dataset.s;S.sel=null;
+  if(k==='from'||k==='to')ROLES[k].set(id);else renderMap();
+});
+
+/* ---------- planner & voice events ---------- */
+$('#swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];S.qrPass=null;plan()};
+$('#quick').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const h=S.d.home,w=S.d.work;
+  if(b.dataset.q==='hw'){S.from=h;S.to=w}else{S.from=w;S.to=h}
+  S.qrPass=null;plan();
+});
+$('#result').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tier){S.tier=b.dataset.tier;renderResult();return}
+  if(b.dataset.act)triggerRouteAction(b.dataset.act);
+});
+
+$('#v-mic').onclick=vToggleMic;
+$('#v-replay').onclick=()=>{if(V.lastText)vSpeak(V.lastText);else vSpeak(vt().welcome)};
+$('#v-mute').onclick=()=>{
+  V.muted=!V.muted;
+  $('#v-snd-on').hidden=V.muted;
+  $('#v-snd-off').hidden=!V.muted;
+  if(V.muted && 'speechSynthesis' in window){window.speechSynthesis.cancel();vWave(false)}
+};
+$('#v-langs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-vlang]');if(!b)return;
+  S.d.settings.lang=b.dataset.vlang;save();
+  PK.forEach(p=>p.sync());renderHead();renderResult();renderMap();
+  vSyncUI(true);
+});
+$('#v-pills').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-pi]');if(!b)return;
+  const p=vt().pills[+b.dataset.pi];
+  if(p)vHandleUtterance(p.text,{mode:'Simulated Voice',isNoise:p.isNoise,forceAmbiguous:p.forceAmbiguous});
+});
+$('#v-amb-x').onclick=()=>{vHideBoxes();V.step='idle'};
+$('#v-amb-opts').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-sid]');if(!b)return;
+  const sid=b.dataset.sid;
+  if(V.partialId){
+    const srcId=V.partialRole==='dest'?V.partialId:sid;
+    const dstId=V.partialRole==='dest'?sid:V.partialId;
+    V.partialId=null;V.partialRole=null;
+    vPromptConfirm(srcId,dstId);
+  }else{
+    V.partialId=sid;V.partialRole='source';
+    vHideBoxes();
+    vSpeak(vt().missingOne(nm(sid),'source'));
+  }
+});
+$('#v-conf-yes').onclick=()=>{if(V.pendingSrc&&V.pendingDst)vCommitRoute(V.pendingSrc,V.pendingDst)};
+$('#v-conf-no').onclick=()=>{vHideBoxes();V.step='idle';vToggleMic()};
+$('#v-conf-cancel').onclick=()=>{vHideBoxes();V.step='idle'};
+
+/* ---------- saved, history, profile, settings ---------- */
+const pair=x=>'<b>'+esc(nm(x.from))+'</b> to <b>'+esc(nm(x.to))+'</b>';
+function renderSaved(){
+  const l=S.d.saved;
+  $('#saved').innerHTML=l.length?l.map(x=>'<li class="row2"><div>'+pair(x)+'</div><div class="acts"><button class="ghost" data-open="'+x.id+'">Open</button><button class="ghost" data-del="'+x.id+'">Remove</button></div></li>').join(''):'<li class="empty">No saved routes yet. Plan a trip, then choose Save route.</li>';
+}
+function renderHistory(){
+  const l=S.d.history;
+  $('#h-clear').hidden=!l.length;
+  $('#hist').innerHTML=l.length?l.map(x=>'<li class="row2"><div>'+pair(x)+'<div class="mute sm">'+new Date(x.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'</div></div><div class="r"><b>₹'+x.fare+'</b><div class="mute sm">'+x.stops+(x.stops===1?' stop, ':' stops, ')+(TL[x.tier]||'')+'</div></div><div class="acts"><button class="ghost" data-open="'+x.id+'">Plan again</button><button class="ghost" data-del="'+x.id+'">Delete</button></div></li>').join(''):'<li class="empty">No trips yet. Plan a route and choose Add to trip history.</li>';
+}
+function openPair(list,id){
+  const x=list.find(v=>String(v.id)===id);if(!x)return;
+  S.from=x.from;S.to=x.to;S.qrPass=null;go('plan');plan();
+}
+$('#saved').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open)openPair(S.d.saved,b.dataset.open);
+  if(b.dataset.del){S.d.saved=S.d.saved.filter(x=>String(x.id)!==b.dataset.del);save();renderSaved()}
+});
+$('#hist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open)openPair(S.d.history,b.dataset.open);
+  if(b.dataset.del){S.d.history=S.d.history.filter(x=>String(x.id)!==b.dataset.del);save();renderHistory()}
+});
+$('#h-clear').onclick=e=>arm(e.currentTarget,()=>{S.d.history=[];save();renderHistory();toast('Trip history cleared.')});
+
+function renderProfile(){
+  const d=S.d,h=d.history,g=S.user==='guest',cnt={};
+  h.forEach(x=>(x.lines||[]).forEach(l=>{cnt[l]=(cnt[l]||0)+1}));
+  const fav=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  $('#prof-top').innerHTML='<div class="av">'+esc((d.name||'G')[0].toUpperCase())+'</div><div><h2>'+esc(d.name||'Guest')+'</h2><div class="mute">'+(g?'Guest on this device':esc(S.user))+'</div></div>';
+  $('#prof-stats').innerHTML=[[h.length,'Trips logged'],[d.saved.length,'Saved routes'],[h.reduce((n,x)=>n+x.stops,0),'Stops ridden'],['₹'+h.reduce((n,x)=>n+x.fare,0),'Fares paid'],[fav?M.LINES[fav].name:'None yet','Most used line']].map(s=>'<div><b>'+esc(s[0])+'</b><span>'+s[1]+'</span></div>').join('');
+  $('#p-name').value=d.name;PK.forEach(p=>p.sync());
+}
+$('#p-name').addEventListener('change',e=>{S.d.name=e.target.value.trim();save();renderProfile();renderHead()});
+
+function applyTheme(){const t=S.d?S.d.settings.theme:'system',r=document.documentElement;t==='system'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',t)}
+function renderSettings(){
+  const s=S.d.settings,g=S.user==='guest';
+  const seg=(k,o,cur)=>'<div class="seg" data-set="'+k+'">'+Object.keys(o).map(v=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+o[v]+'</button>').join('')+'</div>';
+  $('#set').innerHTML='<div class="card"><h3>Appearance</h3>'+seg('theme',{system:'System',light:'Light',dark:'Dark'},s.theme)+'</div>'
+  +'<div class="card"><h3>Station &amp; voice language</h3><p class="mute" style="margin:0">Choose the language station names and Raahi voice assistant use.</p>'+seg('lang',LANGS,s.lang)+'</div>'
+  +'<div class="card"><h3>Default fare type</h3>'+seg('tier',TL,s.tier)+'</div>'
+  +'<div class="card"><h3>Account</h3>'+(g?'<p class="mute" style="margin:0 0 10px">You’re in guest mode. Trips and saved routes stay in this browser.</p><button class="btn" data-a="up">Create an account</button>':'<p class="mute" style="margin:0">Signed in as '+esc(S.user)+'. Your data is stored in this browser only.</p>')
+  +'<div class="row"><button class="ghost" data-a="out">Sign out</button><button class="ghost" data-a="del">'+(g?'Erase guest data':'Delete account')+'</button></div></div>';
+}
+$('#set').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=b.closest('[data-set]');
+  if(g){
+    const k=g.dataset.set;S.d.settings[k]=b.dataset.v;save();
+    if(k==='theme')applyTheme();
+    if(k==='tier')S.tier=b.dataset.v;
+    if(k==='lang'){PK.forEach(p=>p.sync());renderHead();renderResult();renderMap();vSyncUI(false)}
+    renderSettings();return;
+  }
+  const a=b.dataset.a;
+  if(a==='up')showAuth('up');
+  else if(a==='out')signOut();
+  else if(a==='del')arm(b,delAccount);
+});
+
+/* ---------- shell ---------- */
+const VIEWS={plan(){},saved:renderSaved,history:renderHistory,profile:renderProfile,settings:renderSettings};
+function go(t){
+  $$('.view').forEach(v=>{v.hidden=v.id!=='v-'+t});
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#v-dock').hidden=(t!=='plan');
+  VIEWS[t]();window.scrollTo(0,0);
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+function renderHead(){
+  $('#who').innerHTML=S.user==='guest'?'<span class="mute">Guest</span><button class="ghost" id="h-up">Sign up</button>':'<span class="av sm" aria-hidden="true">'+esc((S.d.name||'?')[0].toUpperCase())+'</span>';
+}
+$('#who').addEventListener('click',e=>{if(e.target.id==='h-up')showAuth('up')});
+
+/* ---------- accounts (stored in this browser only) ---------- */
+const A={mode:'in'};
+async function hash(pw,salt){
+  const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function showAuth(m){
+  A.mode=m;$('#app').hidden=true;$('#nav').hidden=true;$('#v-dock').hidden=true;$('#auth').hidden=false;
+  $$('#atabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#a-name-w').hidden=m!=='up';$('#a-go').textContent=m==='up'?'Create account':'Sign in';
+  $('#a-pw').value='';$('#a-err').textContent='';$('#a-pw').autocomplete=m==='up'?'new-password':'current-password';
+}
+function load(u){const d=Object.assign(blank(),store.get('nm:d:'+u)||{});d.settings=Object.assign(blank().settings,d.settings);return d}
+function enter(u){
+  S.user=u;store.set('nm:session',u);S.d=load(u);S.tier=S.d.settings.tier;S.from=S.to=S.sel=S.qrPass=null;
+  applyTheme();$('#auth').hidden=true;$('#app').hidden=false;$('#nav').hidden=false;$('#v-dock').hidden=false;
+  renderHead();renderQuick();vSyncUI(false);plan();go('plan');
+}
+function signOut(){store.del('nm:session');S.user=null;S.d=null;applyTheme();showAuth('in')}
+function delAccount(){
+  const U=users(),u=S.user;delete U[u];store.set('nm:users',U);store.del('nm:d:'+u);
+  signOut();toast(u==='guest'?'Guest data erased.':'Account deleted.');
+}
+async function submit(){
+  const err=m=>{$('#a-err').textContent=m};err('');
+  const email=$('#a-email').value.trim().toLowerCase(),pw=$('#a-pw').value,name=$('#a-name').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email address.');
+  if(pw.length<6)return err('Use a password with at least 6 characters.');
+  const U=users();
+  try{
+    if(A.mode==='up'){
+      if(!name)return err('Add your name.');
+      if(U[email])return err('That email already has an account. Sign in instead.');
+      const salt=[...crypto.getRandomValues(new Uint8Array(8))].join('');
+      U[email]={name,salt,hash:await hash(pw,salt)};store.set('nm:users',U);
+      const carry=S.user==='guest'?store.get('nm:d:guest'):null,d=blank();
+      if(carry){Object.assign(d,carry);store.del('nm:d:guest')}
+      d.name=name;store.set('nm:d:'+email,d);
+      enter(email);toast(carry?'Account created. Your guest trips came with you.':'Account created.');
+    }else{
+      const u=U[email];
+      if(!u||u.hash!==await hash(pw,u.salt))return err('That email and password don’t match.');
+      enter(email);
+    }
+    $('#a-email').value=$('#a-name').value='';
+  }catch(e){err('Something went wrong. Try again.')}
+}
+$('#atabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAuth(b.dataset.m)});
+$('#a-go').onclick=submit;
+$('#a-guest').onclick=()=>enter('guest');
+['#a-name','#a-email','#a-pw'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));
+
+/* ---------- boot ---------- */
+if('speechSynthesis' in window)window.speechSynthesis.getVoices();
+$$('.pk').forEach(initPicker);
+const sess=store.get('nm:session');
+if(sess==='guest'||(sess&&users()[sess]))enter(sess);else showAuth('in');
+})();
+</script>
+</body>
+</html>

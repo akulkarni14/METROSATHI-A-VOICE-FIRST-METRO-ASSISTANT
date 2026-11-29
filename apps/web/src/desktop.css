@@ -1,0 +1,35 @@
+/* Desktop workspace with comfortable controls; stack on tablets and phones. */
+.shell{width:min(100%,1280px);padding:24px 32px 48px}
+header{flex-wrap:wrap;gap:18px;padding-bottom:24px}
+nav{gap:8px}nav button,.language{min-height:44px;font-size:14px}
+.language select{font-size:14px;max-width:125px}
+.main-grid{grid-template-columns:minmax(360px,.95fr) minmax(420px,1.15fr);gap:24px}
+.left-column,.right-column{gap:18px;min-width:0}
+.intro{padding-bottom:24px}.intro h1{font-size:36px}
+.intro p,.lead,.assistant-message{font-size:16px}
+.voice-top{padding:16px 20px}.voice-top h2{font-size:18px}
+.voice-actions button{width:44px;height:44px}
+.voice-center{padding:20px}.voice-status,.voice-hint{font-size:14px}
+.voice-hint{font-weight:700}.inline-notice{font-size:14px;line-height:1.6}
+.station-form,.route-card,.map-card{padding:20px}
+.station-fields label>span{font-size:14px}
+.station-fields select{font-size:16px;min-height:48px}
+.primary,.review-button,.text-button{font-size:15px;min-height:44px}
+.typed-input input{font-size:16px;min-height:44px}.typed-input button{width:44px;height:44px}
+.voice-settings label,.voice-settings select,.voice-settings p{font-size:14px}
+.voice-settings label{gap:12px;flex-wrap:wrap}.voice-settings p{line-height:1.5}
+.route-legs li,.leg-heading small,.fare-box>div{font-size:14px}
+.metro-map text{font-size:10px;fill:#24364e;paint-order:stroke;stroke:#e8ecf0;stroke-width:3px}
+.voice-bottom{flex-wrap:wrap}.voice-bottom button{font-size:13px;min-height:44px}
+.confirmation>div{flex-wrap:wrap}.section-heading h2{flex-wrap:wrap}
+@media(max-width:960px){
+ .shell{padding:16px 20px 40px}.main-grid{grid-template-columns:minmax(0,1fr)}
+ .right-column{display:grid}.intro{display:block}.steps{margin-top:12px}
+ header{gap:10px}nav{order:3;width:100%;margin:0}nav button{flex:1;justify-content:center}
+ .language{margin-left:auto}.brand{font-size:22px}.brand small{display:none}
+}
+@media(max-width:480px){
+ .shell{padding:12px}.station-fields{grid-template-columns:1fr}
+ .intro h1{font-size:29px}.voice-top,.voice-center,.station-form,.route-card,.map-card{padding:14px}
+ .voice-settings select{max-width:100%}footer{flex-wrap:wrap}
+}
