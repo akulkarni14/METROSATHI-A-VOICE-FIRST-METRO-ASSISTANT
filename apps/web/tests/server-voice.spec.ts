@@ -28,7 +28,7 @@ test(`server recording submits ${automatic?'after silence':'on tap'} without a k
   await route.fulfill({json:{text:'Sitabuldi to Airport South'}});
  });
  await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();
- await expect(page.locator('.voice-settings select')).toHaveValue('server');
+ await expect(page.getByLabel('Voice input')).toHaveValue('server');
  await page.getByRole('button',{name:'Tap to speak',exact:true}).click();
  await expect(page.getByRole('button',{name:'Stop listening',exact:true})).toBeVisible();
  if(!automatic)await page.getByRole('button',{name:'Stop listening',exact:true}).click();

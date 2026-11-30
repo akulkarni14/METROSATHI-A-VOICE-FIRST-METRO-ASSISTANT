@@ -8,6 +8,17 @@ from .messages import MESSAGES
 YES = {'yes','yes please','yes correct','that s correct','confirm','correct','okay','ok','haan','ha','ho','barobar','हाँ','हां','हो','बरोबर','सही','सही है','हाँ सही है','हो बरोबर आहे','कन्फर्म','पुष्टि','पुष्टी'}
 NO = {'no','cancel','stop','nahi','nahin','नहीं','नाही','रद्द','रद्द करा','रद्द करो','cancel booking','cancel ticket','do not book','don t book','मत करो','बुक मत करो'}
 BOOK = {'book','book ticket','book a ticket','book demo','book demo ticket','ticket','बुक','बुक करो','बुक करा','टिकट बुक करो','तिकीट','तिकीट बुक करा'}
+BOOK |= {'please book a ticket', 'please book my ticket', 'book my ticket', 'book ticket please',
+         'ticket book karo', 'ticket book kara', 'mujhe ticket book karna hai',
+         'टिकट बुक करें', 'मेरा टिकट बुक करो', 'मुझे टिकट बुक करना है', 'टिकट बुक कर दो',
+         'कृपया टिकट बुक करें', 'कृपया तिकीट बुक करा', 'माझे तिकीट बुक करा', 'मला तिकीट बुक करायचे आहे'}
+def booking_command(text):
+    words=set(text.split())
+    # Whisper often renders English commands in the selected language's script.
+    ticket=bool(words & {'ticket','tickets','टिकट','टिकिट','तिकीट','तिकिट','टिकीट'})
+    book=bool(words & {'book','बुक','बुकिंग','booking','बुक्'})
+    negated=bool(words & {'not','no','never','nahi','nahin','नहीं','नही','नको','नाही','मत'})
+    return not negated and (text in BOOK or (ticket and book))
 
 # Native-script confirmations and route markers. These complement the legacy
 # transliterated values and keep Hindi/Marathi speech-to-text usable.
@@ -97,13 +108,13 @@ class Session:
             if self.state == 'confirm_stations' and action != 'confirm_booking':
                 self.journey=route(self.origin,self.destination); self.state='route_ready'; self.describe()
             elif self.state == 'confirm_booking':
-                self.booking={'id':'PLAN-'+secrets.token_hex(4).upper(),'origin':self.origin,
-                              'destination':self.destination,'status':'saved','payment_taken':False}
+                self.booking={'id':'TKT-'+secrets.token_hex(4).upper(),'origin':self.origin,
+                              'destination':self.destination,'status':'booked','payment_taken':False,'demo':True}
                 self.state='booked'; self.say('booked')
             elif self.state == 'booked': self.say('booked')
             else: self.say('not_ready')
             return self.snapshot()
-        if action == 'book' or text in BOOK:
+        if action == 'book' or booking_command(text):
             if self.state == 'booked': self.say('booked')
             elif self.journey:
                 self.state='confirm_booking'; self.say('book_confirm')
@@ -113,6 +124,9 @@ class Session:
             self.say('unavailable'); return self.snapshot()
         found=mentions(text)
         unique=list(dict.fromkeys(m[2] for m in found))
+        if self.journey and not unique:
+            self.say('book_confirm' if self.state=='confirm_booking' else 'booking_help')
+            return self.snapshot()
         if len(unique)>2:
             self.invalidate(); self.say('unclear'); return self.snapshot()
         if len(unique)==2:
@@ -154,7 +168,7 @@ class Session:
             if i: parts.append(m['change'].format(station=self.name(leg['stations'][0])))
             parts.append(m['leg'].format(line=m[leg['line']],terminal=self.name(leg['towards']),end=self.name(leg['stations'][-1])))
         if len(self.journey['legs'])==1: parts.append(m['direct'])
-        self.say('route',stops=self.journey['stops'],guidance=' '.join(parts))
+        self.say('route',stops=self.journey['stops'],guidance=' '.join(parts),fare=self.journey['fare']['value'])
 
     def snapshot(self):
         return {'language':self.language,'state':self.state,'origin':self.origin,'destination':self.destination,

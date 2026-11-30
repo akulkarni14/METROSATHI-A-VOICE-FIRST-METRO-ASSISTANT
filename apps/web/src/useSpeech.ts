@@ -9,6 +9,8 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
  const [notice,setNotice]=useState('');
  const [muted,setMuted]=useState(false);
  const [provider,setProvider]=useState('server');
+ const [outputProvider,setOutputProvider]=useState('browser');
+ const [model,setModel]=useState('small');
  const rec=useRef<Recognition|null>(null), recorder=useRef<MediaRecorder|null>(null), stream=useRef<MediaStream|null>(null);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const silenceTimer=useRef<ReturnType<typeof setInterval>|null>(null);
@@ -16,6 +18,9 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
  const request=useRef<AbortController|null>(null);
  const playbackContext=useRef<AudioContext|null>(null);
  const playbackSource=useRef<AudioBufferSourceNode|null>(null);
+ const speechRequest=useRef<AbortController|null>(null);
+ const utterance=useRef<SpeechSynthesisUtterance|null>(null);
+ const speechVersion=useRef(0);
  const epoch=useRef(0);
  const listening=useRef(false);
  const transcriptHandler=useRef(onTranscript);transcriptHandler.current=onTranscript;
@@ -26,6 +31,9 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
    void audioContext.current?.close().catch(()=>{});audioContext.current=null;
  }
  function stopPlayback(){
+   speechVersion.current++;
+   speechRequest.current?.abort();speechRequest.current=null;
+   if(utterance.current){utterance.current.onend=null;utterance.current.onerror=null;utterance.current=null}
    const source=playbackSource.current;
    if(source){source.onended=null;source.stop();source.disconnect();playbackSource.current=null}
    window.speechSynthesis?.cancel();
@@ -47,26 +55,51 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
  }
  useEffect(()=>{stop();setNotice('');return stop},[lang,sid]);
  async function speak(text:string){
-   if(muted)return;
+   if(muted||!text.trim())return;
    // Resume Web Audio while this may still be a direct user gesture. Audio that
    // arrives after the TTS request can then play without the browser blocking it.
    unlockPlayback();
    const current=epoch.current;
    stopPlayback();setNotice('');setStatus('speaking');
+   const version=speechVersion.current;
+   const active=()=>current===epoch.current&&version===speechVersion.current;
+   const controller=new AbortController();speechRequest.current=controller;
    try{
-     const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang,text})});
+     const synth=window.speechSynthesis;
+     if(outputProvider==='browser'&&synth&&typeof SpeechSynthesisUtterance!=='undefined'){
+       // Browsers may populate their voice list asynchronously on first use.
+       if(!synth.getVoices().length)await new Promise<void>(resolve=>{
+         const done=()=>{clearTimeout(timeout);synth.removeEventListener('voiceschanged',done);resolve()};
+         const timeout=setTimeout(done,600);synth.addEventListener('voiceschanged',done);
+       });
+       if(!active())return;
+       const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').split('-')[0]===lang);
+       const voice=voices.find(v=>v.lang.toLowerCase()===`${lang}-in`)||voices.find(v=>v.localService)||voices[0];
+       if(voice){
+         const spoken=await new Promise<boolean>(resolve=>{
+           const speech=new SpeechSynthesisUtterance(text);utterance.current=speech;
+           speech.voice=voice;speech.lang=voice.lang;speech.rate=1;
+           speech.onend=()=>resolve(true);speech.onerror=()=>resolve(false);
+           try{synth.speak(speech)}catch{resolve(false)}
+         });
+         if(!active())return;
+         utterance.current=null;
+         if(spoken){setStatus('ready');return}
+       }
+     }
+     const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang,text}),signal:controller.signal});
      if(!response.ok)throw new Error('speech_unavailable');
      const bytes=await response.arrayBuffer();
-     if(current!==epoch.current)return;
+     if(!active())return;
      const context=playbackContext.current||new AudioContext();
      playbackContext.current=context;
      if(context.state==='suspended')await context.resume();
      const buffer=await context.decodeAudioData(bytes);
-     if(current!==epoch.current)return;
+     if(!active())return;
      const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);playbackSource.current=source;
-     source.onended=()=>{if(playbackSource.current===source)playbackSource.current=null;if(current===epoch.current)setStatus('ready')};
+     source.onended=()=>{if(playbackSource.current===source)playbackSource.current=null;if(active())setStatus('ready')};
      source.start();
-   }catch{if(current===epoch.current){setNotice('Voice playback could not start. Tap Listen again.');setStatus('ready')}}
+   }catch{if(active()){setNotice('Voice playback could not start. Tap Listen again.');setStatus('ready')}}
  }
  async function toggle(){
    setNotice('');
@@ -105,7 +138,7 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
          setStatus('processing');
          try{
            const controller=new AbortController();request.current=controller;
-           const result=await fetch(`/api/sessions/${sid}/transcribe`,{method:'POST',headers:{'Content-Type':mime},body:new Blob(chunks,{type:mime}),signal:controller.signal});
+           const result=await fetch(`/api/sessions/${sid}/transcribe`,{method:'POST',headers:{'Content-Type':mime,'X-Whisper-Model':model},body:new Blob(chunks,{type:mime}),signal:controller.signal});
            if(!result.ok){const error=await result.json();throw new Error(error.detail||'voice_unavailable')}
            const data=await result.json();if(current!==epoch.current)return;
            listening.current=false;setStatus('ready');if(data.text?.trim())transcriptHandler.current(data.text);else setNotice(t.noSpeech);
@@ -127,11 +160,11 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
            analyser.getFloatTimeDomainData(samples);
            const rms=Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length);
            if(rms>0.015){voicedFrames++;lastVoice=performance.now()}
-           if(voicedFrames>=3&&performance.now()-lastVoice>=1400)capture.stop();
+           if(voicedFrames>=3&&performance.now()-lastVoice>=1800)capture.stop();
          },100);
        }catch{clearMeter()}
      }catch(e){if(current!==epoch.current)return;listening.current=false;setNotice(e instanceof DOMException&&e.name==='NotAllowedError'?t.micDenied:t.unsupported);setStatus('error');stream.current?.getTracks().forEach(track=>track.stop())}
    }
  }
- return {status,notice,muted,provider,setProvider:(p:string)=>{stop();setProvider(p)},toggle,stop,speak,unlock:unlockPlayback,toggleMute:()=>{stopPlayback();setMuted(!muted);setStatus('ready')}};
+ return {status,notice,muted,provider,setProvider:(p:string)=>{stop();setProvider(p)},outputProvider,setOutputProvider:(p:string)=>{stopPlayback();setOutputProvider(p)},model,setModel:(p:string)=>{stop();setModel(p)},toggle,stop,speak,unlock:unlockPlayback,toggleMute:()=>{stopPlayback();setMuted(!muted);setStatus('ready')}};
 }

@@ -9,12 +9,13 @@ MetroSathi helps passengers plan journeys across Nagpur Metro's Orange and Aqua 
 ## Features
 
 - English, Hindi and Marathi interface, with support for mixed-language station requests.
-- Voice recording with automatic submission after a pause, visible transcripts and mandatory station confirmation.
+- Browser or self-hosted voice input, automatic submission after a pause, visible transcripts and mandatory station confirmation.
 - Routes across 37 stations, with terminal directions, stop-by-stop guidance and interchange at Sitabuldi.
-- Token fares from the supplied fare matrix.
-- Direction-specific published schedules with source PDF links.
-- Self-hosted spoken responses in English, Hindi and Marathi; no system voice installation is required.
-- Session-based journey saving and cancellation.
+- Verified token fares from the supplied fare matrix, displayed before booking and included in spoken guidance.
+- The next three relevant departures based on the user's device time, with an option to expand the full published schedule and open source PDFs.
+- Selectable Small and Medium Faster-Whisper recognition; optional Large-v3-turbo can be included at build time.
+- Browser-first speech output or self-hosted Piper neural voices in English, Hindi and Marathi, selectable in the interface.
+- Voice-driven ticket-booking demonstration in all three languages, with transparent payment and validity disclosure.
 - Responsive desktop/mobile layouts and a schematic metro map.
 
 ## Quick start
@@ -37,13 +38,18 @@ Open **http://localhost:8080**. The first build downloads the public speech mode
 
 After rebuilding, refresh the browser with **Ctrl+F5**.
 
+Small and Medium recognition models are included by default. To include the much larger optional model, set `INSTALL_LARGE_MODEL=true` before building. The frontend disables Large when it is not present in the image. The app starts and shows its main screen without a `.env` file; `.env.example` documents every supported variable with non-secret placeholders.
+
+Piper voice models and their model cards are bundled under `/app/piper-voices`. The Marathi `mr_IN-google-medium` voice is distributed under CC BY-SA 4.0; retain its model card and attribution when redistributing the image.
+
 ## How to use
 
 1. Choose English, Hindi, or Marathi and start a session.
-2. Tap the microphone and speak. Recording submits after a short pause; tap again to submit immediately. Typing and station selectors are also available.
-3. Check the recognized stations and confirm or correct them.
-4. Review the route, fare, direction and published schedule for each line.
-5. Optionally save the journey plan. Saving does not take payment or issue a travel ticket.
+2. In **Voice settings**, choose browser or self-hosted recognition, the Small/Medium/Large quality level, and browser or Piper speech output.
+3. Tap the microphone and speak. Recording submits after a short pause; tap again to submit immediately. Typing and station selectors are also available.
+4. Check the recognized stations and confirm or correct them.
+5. Review the route, verified fare, direction, and the next departures. Use **View full schedule** when needed.
+6. Select **Book ticket**, or say “book ticket” (or its Hindi/Marathi equivalent), then confirm. The displayed ticket is a demonstration and is not valid for travel; no payment is collected. Live ticket issuance, secure payments, and official student concessions are planned subject to metro-operator integration and approval.
 
 Example requests:
 
@@ -68,15 +74,16 @@ Nginx: static frontend + same-origin API proxy
     |
     v
 FastAPI
-    |-- Faster-Whisper: speech recognition
+    |-- Faster-Whisper: selectable Small, Medium or optional Large recognition
+    |-- Piper: self-hosted multilingual speech output
     |-- Conversation: station matching and confirmation
     |-- Network: deterministic shortest-stop routing
     |-- Fares: exact token-fare lookup
     |-- Timetables: published passenger trip times
-    '-- Session state: language, route and saved plan
+    '-- Session state: language, route and demonstration booking
 ```
 
-Speech recognition interprets audio; the backend calculates routes independently using breadth-first search over the station graph. Ambiguous matches require a station choice. Changing a station clears the previous route and saved-plan confirmation.
+Speech recognition interprets audio; the backend calculates routes independently using breadth-first search over the station graph. Ambiguous matches require a station choice. Changing a station clears the previous route and booking confirmation.
 
 ## Project structure
 
@@ -120,7 +127,7 @@ Timetable values are **published scheduled times**, not live train tracking or d
 
 Each timetable column represents a trip. The import preserves station times and source-page references. Depot movements and non-passenger annotations are excluded. Blank station cells remain missing; no constant service frequency is assumed. The Aqua label `Ambazari Lake/View` maps to `Dharampeth College` at its corresponding network position.
 
-Times are displayed in **Asia/Kolkata (IST)**. Interchange journeys show schedules separately for each leg; independently listed departures do not guarantee a connection. Platform numbers are not displayed.
+Times are displayed in **Asia/Kolkata (IST)**. Journey cards initially show up to three departures at or after the user's current device time and provide a button to expand the full applicable schedule. Interchange journeys show schedules separately for each leg; independently listed departures do not guarantee a connection. Platform numbers are not displayed.
 
 ### Rebuild datasets
 
@@ -137,11 +144,22 @@ Review generated data and run the backend suite before rebuilding the applicatio
 
 ## Voice processing
 
-The default speech service runs **Faster-Whisper with the multilingual small model**, using CPU INT8 inference on the API server. The Docker build downloads the public model. Transcription requires no paid API.
+Self-hosted recognition uses **Faster-Whisper** with CPU INT8 inference on the API server. Small and Medium are bundled in the standard Docker image; Large-v3-turbo is an optional build. The selected quality can be changed in the frontend, and transcription requires no paid API or key. Browser recognition is also available when the browser supports it.
 
 Microphone capture requests mono audio, echo cancellation and noise suppression where supported. Recording submits approximately 1.4 seconds after detected speech stops, or when the passenger taps Stop. Hindi/Marathi selection guides recognition; English mode uses language detection. Audio is processed in memory and is not saved by the application.
 
-Browser recognition is optional and depends on the browser's speech service. By default, spoken replies are generated by the API with the bundled eSpeak NG engine in English, Hindi and Marathi, so they do not depend on voices installed in the browser or operating system. Text replies are always displayed alongside playback.
+Speech output is independently selectable. **Browser voice** is the default and is attempted first; **Piper neural voice** provides a fully self-hosted alternative with bundled English, Hindi and Marathi models. Playback uses one provider at a time to avoid overlapping or interrupted speech. Text replies are always displayed alongside playback.
+
+### Fallback behavior
+
+| Capability | Normal path | Fallback or recovery |
+| --- | --- | --- |
+| Spoken replies | Browser `speechSynthesis` voice for the selected language | If the browser has no matching voice, or browser playback fails, the app requests the bundled self-hosted Piper voice automatically. Selecting Piper skips the browser attempt. |
+| Speech recognition | The provider selected under **Voice input** | Browser recognition is not silently replaced with another service. If the browser API is unavailable, blocked, or cannot connect, the interface reports the reason and you can select **Self-hosted speech · no key needed**. |
+| Self-hosted recognition | Faster-Whisper Small by default | Medium or optional Large can be selected for quality. If the selected model is not installed, it is disabled in the selector rather than failing at runtime. |
+| Audio playback | One active playback provider at a time | A new reply stops the previous reply first, preventing overlapping or stammering audio. If neither provider can start, the text response remains visible and the interface offers **Listen again**. |
+
+This is intentionally explicit: browser recognition is an opt-in browser service, while self-hosted recognition is the predictable no-key path. Browser speech-output fallback is automatic because it does not change how the passenger's audio is transcribed.
 
 Recognition quality varies with code-switching, pronunciation, microphone quality and background noise. CPU inference is not instantaneous. Explicit confirmation lets the passenger correct an inaccurate transcript before route calculation.
 
@@ -212,9 +230,9 @@ The suites cover routing, fares, timetable lookups, multilingual station parsing
 | GET | `/api/network` | Canonical station network. |
 | GET | `/api/timetables` | Published schedule metadata. |
 | GET | `/api/timetables/{line}/pdf` | Original Orange/Aqua PDF. |
-| GET | `/api/voice/capabilities` | Available speech provider. |
+| GET | `/api/voice/capabilities` | Installed recognition models and defaults. |
 | POST | `/api/sessions` | Create a session in en, hi or mr. |
-| POST | `/api/sessions/{id}/turn` | Input, selection, confirmation or cancellation. |
+| POST | `/api/sessions/{id}/turn` | Input, route confirmation, booking or cancellation. |
 | POST | `/api/sessions/{id}/transcribe` | Transcribe audio. |
 
 A confirmed route includes its station sequence, line legs, interchange, token fare and published timetable details.
@@ -241,4 +259,4 @@ Sessions expire after one hour and are stored in memory. Restarting the API clea
 
 ## Scope
 
-MetroSathi is an independent journey-planning application. It provides routes, dataset-backed fares and published timetable information. It does not provide live operational tracking, payments, QR tickets or gate access. Saved journey plans are not travel tickets.
+MetroSathi is an independent journey-planning application. It provides routes, dataset-backed fares and published timetable information. Its displayed booking is a demonstration only and is not valid for travel. The current release does not provide live operational tracking, payment processing, QR tickets or gate access. Live ticket issuance, secure payments, and official student concessions are future plans subject to integration with and approval from the metro operator.

@@ -11,14 +11,14 @@ test('confirmed journey, journey-plan save and cancellation',async({page})=>{
  await expect(page.locator('.scheduled-leg')).toHaveCount(2);
  await expect(page.locator('.route-card')).not.toContainText('Unavailable');
  await expect(page.locator('.route-card')).not.toContainText('Platform');
- await page.locator('.scheduled-leg summary').first().click();
+ await page.getByRole('button',{name:/View all scheduled trips/}).first().click();
  await expect(page.locator('.schedule-table-scroll').first()).toBeVisible();
  await expect(page.locator('.actual-fare')).toContainText('₹');
- await page.getByRole('button',{name:'Save journey plan'}).click();
- await page.getByRole('button',{name:'Save this journey plan? No payment or ticket is issued.'}).click();
- await expect(page.locator('.booking')).toContainText('No payment or travel ticket was issued');
+ await page.getByRole('button',{name:'Book ticket',exact:true}).click();
+ await page.getByRole('button',{name:'Confirm ticket booking',exact:true}).click();
+ await expect(page.locator('.booking')).toContainText('This is a demonstration ticket and is not valid for travel.');
  await page.getByRole('button',{name:'Cancel',exact:true}).click();
- await expect(page.getByText('Journey plan cancelled',{exact:true})).toBeVisible();
+ await expect(page.getByText('Ticket booking cancelled',{exact:true})).toBeVisible();
  await page.screenshot({path:`test-results/journey-${test.info().project.name}.png`,fullPage:true});
 });
 test('typed multilingual request and published schedules',async({page})=>{

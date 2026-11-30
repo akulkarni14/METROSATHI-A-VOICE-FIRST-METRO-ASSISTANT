@@ -3,7 +3,7 @@ import {test,expect} from '@playwright/test';
 test('unsupported recognition never pretends to listen',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(window,'SpeechRecognition',{value:undefined});Object.defineProperty(window,'webkitSpeechRecognition',{value:undefined})});
  await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();
- await page.locator('.voice-settings select').selectOption('browser');await page.getByRole('button',{name:'Tap to speak',exact:true}).click();
+ await page.getByLabel('Voice input').selectOption('browser');await page.getByRole('button',{name:'Tap to speak',exact:true}).click();
  await expect(page.getByText('Speech recognition is unavailable in this browser.',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Stop listening',exact:true})).toHaveCount(0);
 });
@@ -18,7 +18,7 @@ test('recognition event feeds confirmed journey in selected language',async({pag
    Object.defineProperty(window,'SpeechRecognition',{value:Recognition});
  });
  await page.goto('/');await page.getByRole('button',{name:'हिन्दी',exact:true}).click();await page.getByRole('button',{name:'चलें',exact:true}).click();
- await page.locator('.voice-settings select').selectOption('browser');await page.getByRole('button',{name:'बोलने के लिए दबाएँ',exact:true}).click();
+ await page.getByLabel('आवाज़ इनपुट').selectOption('browser');await page.getByRole('button',{name:'बोलने के लिए दबाएँ',exact:true}).click();
  await expect(page.getByRole('button',{name:'हाँ, मार्ग दिखाएँ'})).toBeVisible();
  await page.getByRole('button',{name:'हाँ, मार्ग दिखाएँ'}).click();
  await expect(page.locator('.assistant-message')).toContainText('स्टॉप');
@@ -35,6 +35,6 @@ test('microphone denial reports permission instead of noise',async({page})=>{
    }
    Object.defineProperty(window,'SpeechRecognition',{value:Recognition});
  });
- await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();await page.locator('.voice-settings select').selectOption('browser');await page.getByRole('button',{name:'Tap to speak',exact:true}).click();
+ await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();await page.getByLabel('Voice input').selectOption('browser');await page.getByRole('button',{name:'Tap to speak',exact:true}).click();
  await expect(page.getByText('Microphone access was denied.',{exact:false})).toBeVisible();
 });

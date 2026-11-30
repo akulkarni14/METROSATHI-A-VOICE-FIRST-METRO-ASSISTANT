@@ -48,16 +48,52 @@ def test_confirmation_booking_and_cancel(lang):
     out=run(s,action='confirm'); assert out['state']=='route_ready'
     if lang!='en': assert 'Your route' not in out['message']
     out=run(s,action='book'); assert out['booking'] is None
-    out=run(s,action='confirm_booking'); assert out['booking']['status']=='saved' and out['booking']['id'].startswith('PLAN-')
+    out=run(s,action='confirm_booking'); assert out['booking']['status']=='booked' and out['booking']['id'].startswith('TKT-')
+    assert out['booking']['demo'] is True and out['booking']['payment_taken'] is False
     booking=out['booking']['id']
     assert run(s,action='confirm_booking')['booking']['id']==booking
     assert run(s,text='cancel')['booking']['status']=='cancelled'
+
+@pytest.mark.parametrize('lang,command,confirmation',[
+    ('en','please book my ticket','yes'),
+    ('hi','कृपया टिकट बुक करें','हाँ'),
+    ('mr','मला तिकीट बुक करायचे आहे','हो'),
+])
+def test_voice_ticket_booking(lang,command,confirmation):
+    s=Session(language=lang)
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    run(s,action='confirm')
+    assert run(s,text=command)['state']=='confirm_booking'
+    out=run(s,text=confirmation)
+    assert out['state']=='booked' and out['booking']['demo']
+    assert not out['booking']['payment_taken']
+    assert 'demo' not in out['message'].lower() and 'डेमो' not in out['message']
+    assert run(s,text=command)['booking']['id']==out['booking']['id']
 
 def test_change_invalidates_route_and_booking_confirmation():
     s=Session();run(s,action='select',origin='sitabuldi',destination='airport');run(s,action='confirm');run(s,action='book')
     out=run(s,text='destination Khapri')
     assert out['state']=='confirm_stations' and out['route'] is None and out['destination']=='khapri'
     assert run(s,action='confirm_booking')['booking'] is None
+
+@pytest.mark.parametrize('command',['book ticket please','बुक टिकट।','बुक टिकीट','तिकीट बुक करा।','टिकट बुक कर दीजिए','please book the ticket'])
+def test_booking_transcription_variants(command):
+    s=Session()
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    run(s,action='confirm')
+    assert run(s,text=command)['state']=='confirm_booking'
+
+def test_unclear_booking_does_not_erase_confirmed_journey():
+    s=Session()
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    run(s,action='confirm')
+    assert run(s,text='please do not book the ticket')['booking'] is None
+    # A new route is required after explicit cancellation.
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    run(s,action='confirm')
+    out=run(s,text='could you repeat that')
+    assert out['route'] is not None and out['state']=='route_ready'
+    assert 'book ticket' in out['message']
 
 def test_negative_never_confirms():
     s=Session();run(s,action='select',origin='sitabuldi',destination='airport')
@@ -111,11 +147,12 @@ def test_server_transcription_without_key(monkeypatch):
     with TestClient(app) as c:
         sid=c.post('/api/sessions',json={}).json()['id']
         assert c.get('/api/voice/capabilities').json()['requires_api_key'] is False
-        async def local_transcribe(audio, mime, language):
+        async def local_transcribe(audio, mime, language, model):
             assert mime == 'audio/webm' and language == 'en'
+            assert model == 'medium'
             return 'Sitabuldi to Airport'
         monkeypatch.setattr('app.main.transcribe', local_transcribe)
-        response = c.post(f'/api/sessions/{sid}/transcribe',content=b'a'*100,headers={'content-type':'audio/webm'})
+        response = c.post(f'/api/sessions/{sid}/transcribe',content=b'a'*100,headers={'content-type':'audio/webm','x-whisper-model':'medium'})
         assert response.status_code == 200
         assert response.json()['text'] == 'Sitabuldi to Airport'
 

@@ -21,6 +21,7 @@ STATIONS = {s['id']:s for s in NETWORK['stations']}
 
 def normalize(text):
     text = unicodedata.normalize('NFKC', text).casefold()
+    text = text.replace('।', ' ').replace('॥', ' ')
     return re.sub(r'\s+', ' ', re.sub(r'[^\w\s\u0900-\u097f]', ' ', text)).strip()
 
 def mentions(text):

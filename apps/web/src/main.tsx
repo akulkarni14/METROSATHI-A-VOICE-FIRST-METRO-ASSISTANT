@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowRight,ArrowUpRight,AudioLines,Check,CheckCircle2,ChevronRight,Clock3,Globe2,Headphones,Info,MapPin,Mic,Navigation,Route,Send,ShieldCheck,TrainFront,Volume2,VolumeX,X} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,AudioLines,Check,CheckCircle2,ChevronRight,Clock3,Globe2,Headphones,Info,MapPin,Mic,Navigation,Route,Send,Settings2,ShieldCheck,TrainFront,Volume2,VolumeX,X} from 'lucide-react';
 import {api,type Network,type Snapshot,type Language,type Turn} from './types';
 import {copy,languageNames} from './i18n';
 import {useSpeech} from './useSpeech';
@@ -13,10 +13,10 @@ import './fare.css';
 function App(){
  const [lang,setLang]=useState<Language>('en'),[network,setNetwork]=useState<Network|null>(null),[session,setSession]=useState<Snapshot|null>(null),[sid,setSid]=useState<string|null>(null);
  const [started,setStarted]=useState(false),[tab,setTab]=useState('journey'),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [text,setText]=useState(''),[heard,setHeard]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState(''),[cloud,setCloud]=useState(false);
+ const [text,setText]=useState(''),[heard,setHeard]=useState(''),[from,setFrom]=useState(''),[to,setTo]=useState(''),[capabilities,setCapabilities]=useState<{server_transcription:boolean;recognition_models:string[];default_model:string}|null>(null);
  const lock=useRef(false);const t=copy[lang];
  const speech=useSpeech(lang,sid,(value)=>{setHeard(value);void send({text:value})});
- useEffect(()=>{api<Network>('/network').then(setNetwork).catch(()=>setError(copy.en.networkError));api<{server_transcription:boolean}>('/voice/capabilities').then(c=>setCloud(c.server_transcription)).catch(()=>{})},[]);
+ useEffect(()=>{api<Network>('/network').then(setNetwork).catch(()=>setError(copy.en.networkError));api<{server_transcription:boolean;recognition_models:string[];default_model:string}>('/voice/capabilities').then(c=>{setCapabilities(c);if(c.default_model)speech.setModel(c.default_model)}).catch(()=>{})},[]);
  useEffect(()=>{document.documentElement.lang=lang},[lang]);
  useEffect(()=>{if(sid&&session)speech.speak(session.message)},[sid]);
  async function start(){
@@ -67,12 +67,18 @@ function App(){
  </div>
  <form className="typed-input" onSubmit={e=>{e.preventDefault();if(text.trim()){setHeard(text);void send({text});setText('')}}}><input aria-label={t.type} placeholder={t.type} value={text} onChange={e=>setText(e.target.value)} maxLength={2000}/><button type="submit" aria-label={t.send} disabled={busy||!text.trim()}><Send size={18}/></button></form>
  <div className="station-form"><div className="station-fields">{(['from','to'] as const).map(role=><label key={role}><span><span className={'station-dot '+role}/>{t[role]}</span><select aria-label={t[role]} value={role==='from'?from:to} disabled={busy} onChange={e=>selectStation(role,e.target.value)}><option value="">{t.choose}</option>{network?.stations.map(s=><option key={s.id} value={s.id}>{s.names[lang]}</option>)}</select></label>)}</div><button className="review-button" disabled={busy||!from||!to} onClick={()=>void send({action:'select',origin:from,destination:to})}>{t.review}<ArrowRight size={17}/></button></div>
- <div className="voice-settings"><label>{t.status}<select aria-label={t.status} value={speech.provider} disabled={busy} onChange={e=>speech.setProvider(e.target.value)}><option value="server">{t.cloud}</option><option value="browser">{t.browser}</option></select></label><p>{speech.provider==='server'?t.cloudNote:t.voiceNote}</p></div>
+ <div className="voice-settings" aria-label={t.voiceSettings}>
+  <div className="voice-settings-head"><span><Settings2 size={17}/>{t.voiceSettings}</span><small>{t.noKeyBadge}</small></div>
+  <label className="voice-setting"><span><strong>{t.recognitionEngine}</strong><small>{t.inputHelp}</small></span><select aria-label={t.recognitionEngine} value={speech.provider} disabled={busy} onChange={e=>speech.setProvider(e.target.value)}><option value="server">{t.cloud}</option><option value="browser">{t.browserInput}</option></select></label>
+  {speech.provider==='server'&&<label className="voice-setting"><span><strong>{t.recognitionModel}</strong><small>{t.qualityHelp}</small></span><select aria-label={t.recognitionModel} value={speech.model} disabled={busy} onChange={e=>speech.setModel(e.target.value)}>{(['small','medium','large'] as const).map(id=><option key={id} value={id} disabled={!capabilities?.recognition_models?.includes(id)}>{t[`${id}Model` as 'smallModel'|'mediumModel'|'largeModel']}{!capabilities?.recognition_models?.includes(id)?` · ${t.modelUnavailable}`:''}</option>)}</select></label>}
+  <label className="voice-setting"><span><strong>{t.speakingVoice}</strong><small>{t.outputHelp}</small></span><select aria-label={t.speakingVoice} value={speech.outputProvider} disabled={busy} onChange={e=>speech.setOutputProvider(e.target.value)}><option value="browser">{t.browser}</option><option value="piper">{t.piper}</option></select></label>
+  <p className="voice-settings-note"><Info size={14}/><span>{speech.provider==='server'?t.cloudNote:t.voiceNote}</span></p>
+ </div>
  </section><section className="right-column">
  {route&&!selectedChanged?<article className="route-card"><div className="section-heading"><div><span className="eyebrow">{t.route}</span><h2>{name(route.origin)} <ArrowRight size={18}/> {name(route.destination)}</h2></div><CheckCircle2 size={22}/></div><div className="route-stats"><span><strong>{route.stops}</strong> {t.stops}</span><span>{route.interchanges.length?`1 ${t.transfer}`:t.direct}</span></div><div className="route-legs">{route.legs.map((leg,i)=><div key={leg.line}>{i>0&&<div className="interchange"><Navigation size={15}/>{name(leg.stations[0])} · {t.transfer}</div>}<div className="leg-heading"><span className={'line-tag '+leg.line}>{t[leg.line as 'orange'|'aqua']}</span><small>{t.towards} {name(leg.towards)}</small></div><ol style={{'--line-color':network?.lines[leg.line].color} as React.CSSProperties}>{leg.stations.map((id,j)=><li key={id} className={j===0||j===leg.stations.length-1?'endpoint':''}>{name(id)}</li>)}</ol></div>)}</div><ScheduleCard route={route} lang={lang} name={name}/>
- {session?.booking?<div className="booking"><span><CheckCircle2 size={18}/>{session.booking.status==='cancelled'?t.cancelled:t.demo}</span><strong>{session.booking.id}</strong><p>{t.demoNote}</p></div>:<button className="primary booking-button" disabled={busy} onClick={()=>void send({action:session?.state==='confirm_booking'?'confirm_booking':'book'})}>{session?.state==='confirm_booking'?t.bookConfirm:t.book}<ArrowRight size={17}/></button>}
+ <div className="actual-fare"><span>{t.fare}</span><strong>₹{route.fare.value}</strong><small>{t.fareNote}</small></div>
+ {session?.booking?<div className="booking" aria-live="polite"><span><CheckCircle2 size={18}/>{session.booking.status==='cancelled'?t.cancelled:t.demo}</span><strong>{session.booking.id}</strong><p>{name(route.origin)} → {name(route.destination)}</p><strong>{t.fare}: ₹{route.fare.value}</strong><p>{t.demoNote}</p></div>:<button className="primary booking-button" disabled={busy} onClick={()=>void send({action:session?.state==='confirm_booking'?'confirm_booking':'book'})}>{session?.state==='confirm_booking'?t.bookConfirm:t.book}<ArrowRight size={17}/></button>}
  <button className="text-button" disabled={busy} onClick={()=>void send({action:'cancel'})}>{t.cancel}</button></article>:<article className="route-placeholder"><span><Route size={26}/></span><div><h2>{t.routeWaiting}</h2><p>{selectedChanged?t.correction:t.routeWaitingSub}</p></div></article>}
- {route&&!selectedChanged&&<div className="actual-fare"><span>{t.fare}</span><strong>₹{route.fare.value}</strong><small>{t.fareNote}</small></div>}
  {session?.booking?.status==='cancelled'&&<div className="notice"><Check size={18}/>{t.cancelled}</div>}
  {network&&<MetroMap network={network} journey={selectedChanged?null:route} lang={lang}/>}
  <div className="trust-note"><ShieldCheck size={19}/><p><strong>{t.data}</strong><br/>{t.checked} · {network?.source.network_checked_on} <a href={network?.source.network_source} target="_blank" rel="noreferrer" aria-label={t.source}><ArrowUpRight size={13}/></a></p><span className="trust-lines"><i/><i/></span></div>

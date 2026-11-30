@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from .conversation import Session
 from .network import NETWORK, TIMETABLES, DATA_DIR
-from .voice import transcribe
+from .voice import transcribe, available_models
 from .tts import synthesize
 
 app=FastAPI(title='MetroSathi',version='1.0.0')
@@ -73,7 +73,12 @@ def timetable_pdf(line: Literal['orange','aqua']):
     return FileResponse(root/name,media_type='application/pdf',filename=name)
 
 @app.get('/api/voice/capabilities')
-def capabilities(): return {'server_transcription':True,'server_speech':True,'default':'server','requires_api_key':False,'raw_audio_retained':False}
+def capabilities():
+    models=available_models()
+    default=os.getenv('DEFAULT_WHISPER_MODEL','small')
+    return {'server_transcription':True,'server_speech':True,'speech_outputs':['browser','piper'],
+            'recognition_models':models,'default_model':default if default in models else (models[0] if models else None),
+            'default':'server','requires_api_key':False,'raw_audio_retained':False}
 
 @app.post('/api/tts')
 async def speech_output(payload: SpeechOutput):
@@ -118,8 +123,9 @@ async def transcription(sid: str,request: Request):
         audio.extend(chunk)
         if len(audio)>5_000_000: raise HTTPException(413,'audio_too_large')
     if len(audio)<100: raise HTTPException(422,'empty_audio')
-    try: return {'text':await transcribe(bytes(audio),mime,item['value'].language)}
-    except ValueError: raise HTTPException(422,'invalid_audio') from None
+    model=request.headers.get('x-whisper-model',os.getenv('DEFAULT_WHISPER_MODEL','small'))
+    try: return {'text':await transcribe(bytes(audio),mime,item['value'].language,model)}
+    except ValueError as e: raise HTTPException(422,'model_unavailable' if str(e)=='model_unavailable' else 'invalid_audio') from None
     except RuntimeError as e:
         raise HTTPException(503,'voice_busy' if str(e)=='voice_busy' else 'voice_unavailable') from None
     except Exception:

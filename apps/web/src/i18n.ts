@@ -12,7 +12,7 @@ const en={
  demo:'DEMO ONLY',demoNote:'Not valid for travel. No payment taken.',cancelled:'Demo booking cancelled',
  map:'The city, connected',mapSub:'Two lines. One interchange at Sitabuldi.',orange:'Orange Line',aqua:'Aqua Line',schematic:'Schematic map · not to scale',
  data:'Published network',checked:'Source checked',status:'Voice & data',language:'Your language',browser:'Browser voice',cloud:'Cloud transcription',
- cloudNote:'Cloud mode sends your recording to OpenAI for transcription. MetroSathi does not save the audio.',voiceNote:'Spoken responses use a computer-generated voice.',
+ cloudNote:'Cloud mode sends your recording to OpenAI for transcription. MetroSathi does not save the audio.',voiceNote:'Spoken responses use a computer-generated voice.',recognitionEngine:'Voice input',recognitionModel:'Recognition quality',speakingVoice:'Speaking voice',smallModel:'Small · fastest',mediumModel:'Medium · more accurate',largeModel:'Large · optional',piper:'Piper neural voice',modelUnavailable:'Not installed in this Docker image',voiceSettings:'Voice settings',noKeyBadge:'LOCAL · NO KEY',browserInput:'Browser recognition',inputHelp:'Choose where speech is recognized',qualityHelp:'Balance speed and accuracy',outputHelp:'Choose how replies are spoken',
  history:'This visit',empty:'Your next journey starts here.',reset:'Start a new session',
  micDenied:'Microphone access was denied. Allow it in browser settings or type your journey.',
  unsupported:'Speech recognition is unavailable in this browser. Select cloud transcription if configured, or type your journey.',
@@ -75,6 +75,7 @@ Object.assign(hi,{
  scheduleWarning:'समय दी गई प्रकाशित समय-सारणी के अनुसार IST में हैं। लाइव देरी या सेवा में बदलाव शामिल नहीं हैं।',
  detail:'हर कॉलम एक यात्रा है। यात्रा कार्ड चुने गए खंड का प्रस्थान और आगमन दिखाते हैं। खाली स्टॉप और गैर-यात्री गतिविधियाँ पूरी यात्रा नहीं मानी जातीं।',
  naming:'एक्वा समय-सारणी का Ambazari Lake/View स्टेशन नेटवर्क के धरमपेठ कॉलेज से जोड़ा गया है।',
+ recognitionEngine:'आवाज़ इनपुट',recognitionModel:'पहचान गुणवत्ता',speakingVoice:'बोलने की आवाज़',smallModel:'स्मॉल · सबसे तेज़',mediumModel:'मीडियम · अधिक सटीक',largeModel:'लार्ज · वैकल्पिक',piper:'पाइपर न्यूरल आवाज़',modelUnavailable:'इस Docker इमेज में इंस्टॉल नहीं है',
 });
 Object.assign(mr,{
  historic:'प्रकाशित वेळापत्रक · 2024 आवृत्ती',
@@ -82,6 +83,21 @@ Object.assign(mr,{
  scheduleWarning:'वेळा दिलेल्या प्रकाशित वेळापत्रकानुसार IST मध्ये आहेत. थेट विलंब किंवा सेवेतील बदल समाविष्ट नाहीत.',
  detail:'प्रत्येक स्तंभ एक फेरी आहे. प्रवास कार्ड निवडलेल्या भागाचे प्रस्थान आणि आगमन दाखवते. रिकामे थांबे आणि गैर-प्रवासी हालचाली पूर्ण फेरी मानल्या जात नाहीत.',
  naming:'अॅक्वा वेळापत्रकातील Ambazari Lake/View हे नेटवर्कमधील धरमपेठ कॉलेजशी जोडले आहे.',
+ recognitionEngine:'आवाज इनपुट',recognitionModel:'ओळख गुणवत्ता',speakingVoice:'बोलण्याचा आवाज',smallModel:'स्मॉल · सर्वात वेगवान',mediumModel:'मीडियम · अधिक अचूक',largeModel:'लार्ज · ऐच्छिक',piper:'पायपर न्यूरल आवाज',modelUnavailable:'या Docker इमेजमध्ये इंस्टॉल केलेले नाही',
 });
+Object.assign(en,{
+ book:'Book ticket',bookConfirm:'Confirm ticket booking',demo:'TICKET BOOKING CONFIRMED',cancelled:'Ticket booking cancelled',
+ demoNote:'This is a demonstration ticket and is not valid for travel. No payment has been collected. Live ticket issuance, secure payment processing, and official student concessions are planned for future releases, subject to integration with and approval from the metro operator.',
+});
+Object.assign(hi,{
+ book:'टिकट बुक करें',bookConfirm:'टिकट बुकिंग की पुष्टि करें',demo:'टिकट बुकिंग की पुष्टि हो गई',cancelled:'टिकट बुकिंग रद्द',
+ demoNote:'यह प्रदर्शन हेतु बनाया गया टिकट है और यात्रा के लिए मान्य नहीं है। कोई भुगतान नहीं लिया गया है। वास्तविक टिकट जारी करना, सुरक्षित भुगतान और आधिकारिक छात्र रियायतें भविष्य के संस्करणों के लिए प्रस्तावित हैं; ये मेट्रो संचालक के साथ एकीकरण और उनकी स्वीकृति के अधीन होंगी।',
+});
+Object.assign(mr,{
+ book:'तिकीट बुक करा',bookConfirm:'तिकीट बुकिंगची पुष्टी करा',demo:'तिकीट बुकिंगची पुष्टी झाली',cancelled:'तिकीट बुकिंग रद्द',
+ demoNote:'हे प्रात्यक्षिकासाठी तयार केलेले तिकीट असून प्रवासासाठी वैध नाही. कोणतेही पैसे आकारलेले नाहीत. प्रत्यक्ष तिकीट वितरण, सुरक्षित देयक प्रक्रिया आणि अधिकृत विद्यार्थी सवलती पुढील आवृत्त्यांसाठी नियोजित आहेत; त्या मेट्रो संचालकाशी एकत्रीकरण आणि त्यांच्या मंजुरीच्या अधीन असतील.',
+});
+Object.assign(hi,{voiceSettings:'आवाज़ सेटिंग',noKeyBadge:'स्थानीय · कुंजी नहीं',browserInput:'ब्राउज़र पहचान',inputHelp:'आवाज़ कहाँ पहचानी जाए',qualityHelp:'गति और सटीकता चुनें',outputHelp:'जवाब की आवाज़ चुनें'});
+Object.assign(mr,{voiceSettings:'आवाज सेटिंग',noKeyBadge:'स्थानिक · की नाही',browserInput:'ब्राउझर ओळख',inputHelp:'आवाज कुठे ओळखायचा ते निवडा',qualityHelp:'वेग आणि अचूकता निवडा',outputHelp:'उत्तराचा आवाज निवडा'});
 export const copy:Record<Language,Copy>={en,hi,mr};
 export const languageNames:Record<Language,string>={en:'English',hi:'हिन्दी',mr:'मराठी'};

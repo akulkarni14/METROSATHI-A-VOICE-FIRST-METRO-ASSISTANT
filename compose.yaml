@@ -3,9 +3,13 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        INSTALL_LARGE_MODEL: ${INSTALL_LARGE_MODEL:-false}
     environment:
       DATA_DIR: /app/data
-      WHISPER_MODEL: /app/models/small
+      WHISPER_MODEL_DIR: /app/models
+      DEFAULT_WHISPER_MODEL: ${DEFAULT_WHISPER_MODEL:-small}
+      PIPER_VOICE_DIR: /app/piper-voices
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:5173}
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
