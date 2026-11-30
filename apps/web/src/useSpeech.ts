@@ -9,7 +9,7 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
  const [notice,setNotice]=useState('');
  const [muted,setMuted]=useState(false);
  const [provider,setProvider]=useState('server');
- const [outputProvider,setOutputProvider]=useState('browser');
+ const [outputProvider,setOutputProvider]=useState('piper');
  const [model,setModel]=useState('small');
  const rec=useRef<Recognition|null>(null), recorder=useRef<MediaRecorder|null>(null), stream=useRef<MediaStream|null>(null);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -66,7 +66,8 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
    const controller=new AbortController();speechRequest.current=controller;
    try{
      const synth=window.speechSynthesis;
-     if(outputProvider==='browser'&&synth&&typeof SpeechSynthesisUtterance!=='undefined'){
+     const tryBrowser=async()=>{
+      if(!synth||typeof SpeechSynthesisUtterance==='undefined')return false;
        // Browsers may populate their voice list asynchronously on first use.
        if(!synth.getVoices().length)await new Promise<void>(resolve=>{
          const done=()=>{clearTimeout(timeout);synth.removeEventListener('voiceschanged',done);resolve()};
@@ -84,21 +85,31 @@ export function useSpeech(lang:Language,sid:string|null,onTranscript:(text:strin
          });
          if(!active())return;
          utterance.current=null;
-         if(spoken){setStatus('ready');return}
+         if(spoken)return true;
        }
-     }
-     const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang,text}),signal:controller.signal});
-     if(!response.ok)throw new Error('speech_unavailable');
-     const bytes=await response.arrayBuffer();
-     if(!active())return;
-     const context=playbackContext.current||new AudioContext();
-     playbackContext.current=context;
-     if(context.state==='suspended')await context.resume();
-     const buffer=await context.decodeAudioData(bytes);
-     if(!active())return;
-     const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);playbackSource.current=source;
-     source.onended=()=>{if(playbackSource.current===source)playbackSource.current=null;if(active())setStatus('ready')};
-     source.start();
+       return false;
+     };
+     const tryPiper=async()=>{
+       try{
+         const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:lang,text}),signal:controller.signal});
+         if(!response.ok)return false;
+         const bytes=await response.arrayBuffer();
+         if(!active())return false;
+         const context=playbackContext.current||new AudioContext();
+         playbackContext.current=context;
+         if(context.state==='suspended')await context.resume();
+         const buffer=await context.decodeAudioData(bytes);
+         if(!active())return false;
+         const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);playbackSource.current=source;
+         source.onended=()=>{if(playbackSource.current===source)playbackSource.current=null;if(active())setStatus('ready')};
+         source.start();return true;
+       }catch(e){if(e instanceof DOMException&&e.name==='AbortError')throw e;return false}
+     };
+     const spoken=outputProvider==='piper'
+       ?await tryPiper()||await tryBrowser()
+       :await tryBrowser()||await tryPiper();
+     if(spoken){if(outputProvider==='browser')setStatus('ready');return}
+     throw new Error('speech_unavailable');
    }catch{if(active()){setNotice('Voice playback could not start. Tap Listen again.');setStatus('ready')}}
  }
  async function toggle(){

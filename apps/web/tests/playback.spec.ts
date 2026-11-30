@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 for(const available of [true,false]){
- test(`browser voice ${available?'takes priority':'falls back to self-hosted audio'}`,async({page})=>{
+ test(`Piper is preferred and ${available?'falls back to browser voice':'reports playback unavailable when both fail'}`,async({page})=>{
   await page.addInitScript(available=>{
    (window as any).spoken=[];
    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {text:string;constructor(text:string){this.text=text}}});
@@ -19,21 +19,18 @@ for(const available of [true,false]){
   let fallback=0;
   await page.route('**/api/tts',route=>{fallback++;return route.fulfill({status:503})});
   await page.goto('/');await page.getByRole('button',{name:'Let’s go'}).click();
-  if(available){
-   await expect.poll(()=>page.evaluate(()=>(window as any).spoken)).toEqual(['Welcome to MetroSathi.']);
-   expect(fallback).toBe(0);
-  }else await expect.poll(()=>fallback).toBe(1);
+  await expect.poll(()=>fallback).toBe(1);
+  if(available)await expect.poll(()=>page.evaluate(()=>(window as any).spoken)).toEqual(['Welcome to MetroSathi.']);
   await expect(page.getByLabel('Recognition quality')).toHaveValue('small');
   await page.getByLabel('Recognition quality').selectOption('medium');
   await expect(page.getByLabel('Recognition quality')).toHaveValue('medium');
   expect(await page.getByLabel('Recognition quality').locator('option[value="large"]').getAttribute('disabled')).not.toBeNull();
-  await expect(page.getByLabel('Speaking voice')).toHaveValue('browser');
-  const fallbackBeforePiper=fallback;
-  const browserSpeechBeforePiper=await page.evaluate(()=>(window as any).spoken.length);
-  await page.getByLabel('Speaking voice').selectOption('piper');
+  await expect(page.getByLabel('Speaking voice')).toHaveValue('piper');
+  const fallbackBeforeReplay=fallback;
+  const browserSpeechBeforeReplay=await page.evaluate(()=>(window as any).spoken.length);
   await page.getByRole('button',{name:'Listen again'}).click();
-  await expect.poll(()=>fallback).toBe(fallbackBeforePiper+1);
-  expect(await page.evaluate(()=>(window as any).spoken.length)).toBe(browserSpeechBeforePiper);
+  await expect.poll(()=>fallback).toBe(fallbackBeforeReplay+1);
+  expect(await page.evaluate(()=>(window as any).spoken.length)).toBe(browserSpeechBeforeReplay+(available?1:0));
   await page.getByLabel('Speaking voice').selectOption('browser');
   await page.getByLabel('Or type your journey').fill('a to b');
   const journeyResponse=page.waitForResponse('**/api/sessions/test/turn');

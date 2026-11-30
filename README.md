@@ -14,7 +14,7 @@ MetroSathi helps passengers plan journeys across Nagpur Metro's Orange and Aqua 
 - Verified token fares from the supplied fare matrix, displayed before booking and included in spoken guidance.
 - The next three relevant departures based on the user's device time, with an option to expand the full published schedule and open source PDFs.
 - Selectable Small and Medium Faster-Whisper recognition; optional Large-v3-turbo can be included at build time.
-- Browser-first speech output or self-hosted Piper neural voices in English, Hindi and Marathi, selectable in the interface.
+- Piper-first self-hosted neural speech in English, Hindi and Marathi, with browser voice as a selectable fallback.
 - Voice-driven ticket-booking demonstration in all three languages, with transparent payment and validity disclosure.
 - Responsive desktop/mobile layouts and a schematic metro map.
 
@@ -45,7 +45,7 @@ Piper voice models and their model cards are bundled under `/app/piper-voices`. 
 ## How to use
 
 1. Choose English, Hindi, or Marathi and start a session.
-2. In **Voice settings**, choose browser or self-hosted recognition, the Small/Medium/Large quality level, and browser or Piper speech output.
+2. In **Voice settings**, choose browser or self-hosted recognition, the Whisper Small/Medium/Large quality level, and Piper or browser speech output.
 3. Tap the microphone and speak. Recording submits after a short pause; tap again to submit immediately. Typing and station selectors are also available.
 4. Check the recognized stations and confirm or correct them.
 5. Review the route, verified fare, direction, and the next departures. Use **View full schedule** when needed.
@@ -148,18 +148,18 @@ Self-hosted recognition uses **Faster-Whisper** with CPU INT8 inference on the A
 
 Microphone capture requests mono audio, echo cancellation and noise suppression where supported. Recording submits approximately 1.4 seconds after detected speech stops, or when the passenger taps Stop. Hindi/Marathi selection guides recognition; English mode uses language detection. Audio is processed in memory and is not saved by the application.
 
-Speech output is independently selectable. **Browser voice** is the default and is attempted first; **Piper neural voice** provides a fully self-hosted alternative with bundled English, Hindi and Marathi models. Playback uses one provider at a time to avoid overlapping or interrupted speech. Text replies are always displayed alongside playback.
+Speech output is independently selectable. **Piper neural voice** is the default and is attempted first, using bundled English, Hindi and Marathi models. If Piper is unavailable, the app falls back to a matching browser voice. Selecting **Browser voice** reverses that preference order. Playback uses one provider at a time to avoid overlapping or interrupted speech. Text replies are always displayed alongside playback.
 
 ### Fallback behavior
 
 | Capability | Normal path | Fallback or recovery |
 | --- | --- | --- |
-| Spoken replies | Browser `speechSynthesis` voice for the selected language | If the browser has no matching voice, or browser playback fails, the app requests the bundled self-hosted Piper voice automatically. Selecting Piper skips the browser attempt. |
+| Spoken replies | Bundled self-hosted Piper voice for the selected language | If Piper cannot play, the app tries a matching browser `speechSynthesis` voice. Selecting Browser voice reverses the order: browser first, then Piper. |
 | Speech recognition | The provider selected under **Voice input** | Browser recognition is not silently replaced with another service. If the browser API is unavailable, blocked, or cannot connect, the interface reports the reason and you can select **Self-hosted speech · no key needed**. |
 | Self-hosted recognition | Faster-Whisper Small by default | Medium or optional Large can be selected for quality. If the selected model is not installed, it is disabled in the selector rather than failing at runtime. |
 | Audio playback | One active playback provider at a time | A new reply stops the previous reply first, preventing overlapping or stammering audio. If neither provider can start, the text response remains visible and the interface offers **Listen again**. |
 
-This is intentionally explicit: browser recognition is an opt-in browser service, while self-hosted recognition is the predictable no-key path. Browser speech-output fallback is automatic because it does not change how the passenger's audio is transcribed.
+This is intentionally explicit: browser recognition is an opt-in browser service, while self-hosted recognition is the predictable no-key path. Speech-output fallback is automatic because it does not change how the passenger's audio is transcribed.
 
 Recognition quality varies with code-switching, pronunciation, microphone quality and background noise. CPU inference is not instantaneous. Explicit confirmation lets the passenger correct an inaccurate transcript before route calculation.
 

@@ -12,7 +12,7 @@ const en={
  demo:'DEMO ONLY',demoNote:'Not valid for travel. No payment taken.',cancelled:'Demo booking cancelled',
  map:'The city, connected',mapSub:'Two lines. One interchange at Sitabuldi.',orange:'Orange Line',aqua:'Aqua Line',schematic:'Schematic map · not to scale',
  data:'Published network',checked:'Source checked',status:'Voice & data',language:'Your language',browser:'Browser voice',cloud:'Cloud transcription',
- cloudNote:'Cloud mode sends your recording to OpenAI for transcription. MetroSathi does not save the audio.',voiceNote:'Spoken responses use a computer-generated voice.',recognitionEngine:'Voice input',recognitionModel:'Recognition quality',speakingVoice:'Speaking voice',smallModel:'Small · fastest',mediumModel:'Medium · more accurate',largeModel:'Large · optional',piper:'Piper neural voice',modelUnavailable:'Not installed in this Docker image',voiceSettings:'Voice settings',noKeyBadge:'LOCAL · NO KEY',browserInput:'Browser recognition',inputHelp:'Choose where speech is recognized',qualityHelp:'Balance speed and accuracy',outputHelp:'Choose how replies are spoken',
+ cloudNote:'Cloud mode sends your recording to OpenAI for transcription. MetroSathi does not save the audio.',voiceNote:'Spoken responses use a computer-generated voice.',recognitionEngine:'Voice input',recognitionModel:'Recognition quality',speakingVoice:'Speaking voice',smallModel:'Whisper Small · fastest',mediumModel:'Whisper Medium · more accurate',largeModel:'Whisper Large · optional',piper:'Piper neural voice',modelUnavailable:'Not installed in this Docker image',voiceSettings:'Voice settings',noKeyBadge:'LOCAL · NO KEY',browserInput:'Browser recognition',inputHelp:'Choose where speech is recognized',qualityHelp:'Balance speed and accuracy',outputHelp:'Choose how replies are spoken',
  history:'This visit',empty:'Your next journey starts here.',reset:'Start a new session',
  micDenied:'Microphone access was denied. Allow it in browser settings or type your journey.',
  unsupported:'Speech recognition is unavailable in this browser. Select cloud transcription if configured, or type your journey.',
@@ -99,5 +99,7 @@ Object.assign(mr,{
 });
 Object.assign(hi,{voiceSettings:'आवाज़ सेटिंग',noKeyBadge:'स्थानीय · कुंजी नहीं',browserInput:'ब्राउज़र पहचान',inputHelp:'आवाज़ कहाँ पहचानी जाए',qualityHelp:'गति और सटीकता चुनें',outputHelp:'जवाब की आवाज़ चुनें'});
 Object.assign(mr,{voiceSettings:'आवाज सेटिंग',noKeyBadge:'स्थानिक · की नाही',browserInput:'ब्राउझर ओळख',inputHelp:'आवाज कुठे ओळखायचा ते निवडा',qualityHelp:'वेग आणि अचूकता निवडा',outputHelp:'उत्तराचा आवाज निवडा'});
+Object.assign(hi,{smallModel:'Whisper Small · सबसे तेज़',mediumModel:'Whisper Medium · अधिक सटीक',largeModel:'Whisper Large · वैकल्पिक'});
+Object.assign(mr,{smallModel:'Whisper Small · सर्वात वेगवान',mediumModel:'Whisper Medium · अधिक अचूक',largeModel:'Whisper Large · ऐच्छिक'});
 export const copy:Record<Language,Copy>={en,hi,mr};
 export const languageNames:Record<Language,string>={en:'English',hi:'हिन्दी',mr:'मराठी'};
