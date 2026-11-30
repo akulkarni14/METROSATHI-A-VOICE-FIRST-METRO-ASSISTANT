@@ -242,3 +242,5 @@ Sessions expire after one hour and are stored in memory. Restarting the API clea
 ## Scope
 
 MetroSathi is an independent journey-planning application. It provides routes, dataset-backed fares and published timetable information. It does not provide live operational tracking, payments, QR tickets or gate access. Saved journey plans are not travel tickets.
+
+
