@@ -38,6 +38,14 @@ Open **http://localhost:8080**. The first build downloads the public speech mode
 
 After rebuilding, refresh the browser with **Ctrl+F5**.
 
+If the frontend still shows an older interface, rebuild the web container without using its cache:
+
+```powershell
+docker compose down
+docker compose build --no-cache web
+docker compose up
+```
+
 Small and Medium recognition models are included by default. To include the much larger optional model, set `INSTALL_LARGE_MODEL=true` before building. The frontend disables Large when it is not present in the image. The app starts and shows its main screen without a `.env` file; `.env.example` documents every supported variable with non-secret placeholders.
 
 Piper voice models and their model cards are bundled under `/app/piper-voices`. The Marathi `mr_IN-google-medium` voice is distributed under CC BY-SA 4.0; retain its model card and attribution when redistributing the image.

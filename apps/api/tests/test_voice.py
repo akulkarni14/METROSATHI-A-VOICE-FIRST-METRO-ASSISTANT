@@ -42,6 +42,7 @@ def test_short_audible_command_retried_without_vad(monkeypatch,language):
     assert voice._transcribe(wav(1),language)=='book ticket'
     assert [call['vad_filter'] for call in calls]==[True,False]
     assert all(call['language']==(language if language!='en' else None) for call in calls)
+    assert all('Barobar ahe' in call['initial_prompt'] and 'Sahi hai' in call['initial_prompt'] for call in calls)
 
 def test_silence_is_not_retried(monkeypatch):
     calls=[]

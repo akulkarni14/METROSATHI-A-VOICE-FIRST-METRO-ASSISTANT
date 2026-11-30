@@ -35,7 +35,8 @@ def _transcribe(audio: bytes, language: str, model_name: str = 'small'):
         # so mixed speech still works without changing the interface language.
         # Avoid repeating the entire network in three scripts in the prompt.
         station_names = list(dict.fromkeys(s['names']['en'] for s in STATIONS.values()))
-        prompt = ('Nagpur Metro. Book ticket. Confirm. Cancel. '
+        prompt = ('Nagpur Metro. Book ticket. Confirm. Cancel. Yes. Ho. Hoy. '
+                  'Barobar ahe. Sahi hai. Marg dikhaye. मार्ग दाखवा. '
                   'टिकट बुक करें। हाँ। तिकीट बुक करा. हो. ' + ', '.join(station_names))
         options = dict(
             language=language if language in ('hi', 'mr') else None, beam_size=3,

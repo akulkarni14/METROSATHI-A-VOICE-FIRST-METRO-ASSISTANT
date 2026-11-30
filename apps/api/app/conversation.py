@@ -29,6 +29,10 @@ YES_PATTERN = re.compile(r'(?:yes(?: please| correct)?|okay|ok|haan(?: ji)?|ha(?
 # Keep native-script confirmations as Unicode escapes. This avoids editor/code-page
 # corruption when the service is built on Windows and lets Marathi “हो” confirm.
 YES.update({
+    # Faster-Whisper can transliterate Hindi and Marathi confirmations to Latin
+    # text even when the selected language is Hindi or Marathi.
+    'yes yes', 'sahi', 'sahi hai', 'haan sahi hai',
+    'barobar ahe', 'barobar aahe', 'ho barobar ahe', 'ho barobar aahe',
     '\u0939\u094b', '\u0939\u094b\u092f', '\u0939\u094b \u0928\u093e',
     '\u0939\u094b \u092c\u0930\u094b\u092c\u0930 \u0906\u0939\u0947',
     '\u092c\u0930\u094b\u092c\u0930',
@@ -37,10 +41,28 @@ YES.update({
     '\u0938\u0939\u0940 \u0939\u0948',
 })
 YES_PATTERN = re.compile(
-    r'(?:yes(?: please| correct)?|okay|ok|haan(?: ji)?|ha(?: ji)?|ho(?:y)?|barobar|'
+    r'(?:yes(?:\s+yes)+(?: please)?|yes(?: please| correct)?|okay|ok|haan(?: ji)?|ha(?: ji)?|'
+    r'ho(?:y)?|sahi(?: hai)?|barobar(?: a(?:a)?he)?|ho barobar a(?:a)?he|'
     r'\u0939\u094b(?:\u092f|\s+\u0928\u093e|\s+\u092c\u0930\u094b\u092c\u0930\s+\u0906\u0939\u0947)?|'
     r'\u0939\u093e(?:\u0901|\u0902)(?:\s+\u091c\u0940|\s+\u0938\u0939\u0940\s+\u0939\u0948)?|'
     r'\u092c\u0930\u094b\u092c\u0930|\u0938\u0939\u0940(?:\s+\u0939\u0948)?)'
+)
+
+# With English auto-detection, very short Hindi/Marathi acknowledgements can
+# be rendered phonetically (for example, "who" for "ho"). These variants
+# are accepted only when the app is explicitly waiting for confirmation.
+ASR_CONFIRM_PATTERN = re.compile(
+    r'(?:who|oh|hoe|hoh|hoy|'
+    r'sahi(?: hai| hey| he| hi)?|'
+    r'baro?bar(?: a(?:a)?h(?:e|i|ey)| hai| hey)?)'
+)
+
+# Route requests only confirm the station pair. They must not accidentally
+# confirm a ticket booking when the user asks to see the route again.
+ROUTE_CONFIRM_PATTERN = re.compile(
+    r'(?:marg(?:e)? dikh(?:aye|aiye|ao)|r(?:aa|a)st(?:a)? dikh(?:aye|aiye|ao)|'
+    r'marg dakhav(?:a|aa)?|\u092e\u093e\u0930\u094d\u0917\s+'
+    r'(?:\u0926\u093f\u0916\u093e(?:\u090f|\u0907\u090f)|\u0926\u093e\u0916\u0935\u093e))'
 )
 
 @dataclass
@@ -104,7 +126,10 @@ class Session:
             slot=self.pending_slot
             self.invalidate(); setattr(self,slot,payload.station); self.pending_slot=None
             self.prompt(); return self.snapshot()
-        if action in ('confirm','confirm_booking') or text in YES or YES_PATTERN.fullmatch(text):
+        awaiting_confirmation = self.state in ('confirm_stations', 'confirm_booking')
+        route_requested = self.state == 'confirm_stations' and bool(ROUTE_CONFIRM_PATTERN.fullmatch(text))
+        asr_confirmation = awaiting_confirmation and bool(ASR_CONFIRM_PATTERN.fullmatch(text))
+        if action in ('confirm','confirm_booking') or text in YES or YES_PATTERN.fullmatch(text) or route_requested or asr_confirmation:
             if self.state == 'confirm_stations' and action != 'confirm_booking':
                 self.journey=route(self.origin,self.destination); self.state='route_ready'; self.describe()
             elif self.state == 'confirm_booking':
@@ -124,6 +149,11 @@ class Session:
             self.say('unavailable'); return self.snapshot()
         found=mentions(text)
         unique=list(dict.fromkeys(m[2] for m in found))
+        # An unclear reply during route confirmation is not a new journey.
+        # Preserve the selected stations and ask the same question again.
+        if self.state == 'confirm_stations' and not unique:
+            self.say('confirm', origin=self.name(self.origin), destination=self.name(self.destination))
+            return self.snapshot()
         if self.journey and not unique:
             self.say('book_confirm' if self.state=='confirm_booking' else 'booking_help')
             return self.snapshot()

@@ -36,6 +36,35 @@ def mentions(text):
     selected = []
     for candidate in sorted(found,key=lambda x:-(x[1]-x[0])):
         if not any(candidate[0]<old[1] and old[0]<candidate[1] for old in selected): selected.append(candidate)
+    # Speech recognition commonly makes a one-character error in a station
+    # name (for example, "ujjawl"). Resolve only a clearly better station;
+    # close matches stay as suggestions instead of silently choosing a route.
+    words = list(re.finditer(r'\S+', text))
+    fuzzy = []
+    for start_index in range(len(words)):
+        for width in range(1, min(3, len(words) - start_index) + 1):
+            first, last = words[start_index], words[start_index + width - 1]
+            if any(first.start() < old[1] and old[0] < last.end() for old in selected):
+                continue
+            phrase = text[first.start():last.end()]
+            if len(phrase.replace(' ', '')) < 4:
+                continue
+            scores = {}
+            for station in STATIONS.values():
+                scores[station['id']] = max(
+                    SequenceMatcher(None, phrase, normalize(alias)).ratio()
+                    for alias in station['aliases']
+                    if len(normalize(alias).replace(' ', '')) >= 4
+                )
+            ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+            best_id, best_score = ranked[0]
+            runner_up_score = ranked[1][1]
+            if best_score >= .80 and best_score - runner_up_score >= .08:
+                fuzzy.append((best_score, first.start(), last.end(), best_id))
+    for _, start, end, sid in sorted(fuzzy, reverse=True):
+        candidate = (start, end, sid)
+        if not any(start < old[1] and old[0] < end for old in selected):
+            selected.append(candidate)
     return sorted(selected)
 
 def suggestions(text):

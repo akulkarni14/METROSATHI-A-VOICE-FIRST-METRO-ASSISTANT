@@ -40,6 +40,24 @@ def test_supplied_fare_matrix_is_used_for_real_routes():
 ])
 def test_longest_mentions(text,expected): assert [m[2] for m in mentions(text)]==expected
 
+@pytest.mark.parametrize('text,expected',[
+    ('ujjawl',['ujjwal-nagar']),
+    ('Sitaburdi se Ujjawl jaana hai',['sitabuldi','ujjwal-nagar']),
+    ('सीताबर्डी से एयरपोर्ट साउथ जाना है',['sitabuldi','airport-south']),
+    ('सीताबर्डी वरून विमानतळ साऊथला जायचे आहे',['sitabuldi','airport-south']),
+])
+def test_fuzzy_and_mixed_language_station_mentions(text,expected):
+    assert [m[2] for m in mentions(text)] == expected
+
+@pytest.mark.parametrize('text',[
+    'सीताबर्डी से एयरपोर्ट साउथ जाना है',
+    'सीताबर्डी वरून विमानतळ साऊथला जायचे आहे',
+])
+def test_english_interface_accepts_hindi_and_marathi_station_speech(text):
+    result=run(Session(language='en'),text=text)
+    assert result['state'] == 'confirm_stations'
+    assert (result['origin'], result['destination']) == ('sitabuldi','airport-south')
+
 @pytest.mark.parametrize('lang',['en','hi','mr'])
 def test_confirmation_booking_and_cancel(lang):
     s=Session(language=lang)
@@ -101,12 +119,29 @@ def test_negative_never_confirms():
     s=Session();run(s,action='select',origin='sitabuldi',destination='airport')
     assert run(s,text='not okay')['route'] is None
 
+def test_unclear_route_confirmation_repeats_confirmation_without_resetting_stations():
+    s=Session()
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    out=run(s,text='please say that again')
+    assert out['state']=='confirm_stations'
+    assert (out['origin'],out['destination']) == ('sitabuldi','airport-south')
+    assert out['route'] is None
+
 @pytest.mark.parametrize('language,text',[
-    ('en','haan ji'), ('hi','हाँ जी'), ('hi','हाँ सही है'),
-    ('mr','\u0939\u094b'), ('mr','\u0939\u094b\u092f'), ('mr','\u0939\u094b \u092c\u0930\u094b\u092c\u0930 \u0906\u0939\u0947'),
+    ('en','haan ji'), ('en','yes yes'), ('hi','हाँ जी'), ('hi','हाँ सही है'),
+    ('hi','sahi hai'), ('hi','marge dikhaye'),
+    ('mr','ho'), ('mr','barobar ahe'), ('mr','\u0939\u094b'), ('mr','\u0939\u094b\u092f'),
+    ('mr','\u0939\u094b \u092c\u0930\u094b\u092c\u0930 \u0906\u0939\u0947'),
 ])
 def test_spoken_confirmation_variants(language,text):
     s=Session(language=language)
+    run(s,action='select',origin='sitabuldi',destination='airport-south')
+    assert run(s,text=text)['state']=='route_ready'
+
+@pytest.mark.parametrize('text',['who','oh','sahi hey','barobar ahey'])
+def test_short_confirmation_asr_variants_only_confirm_pending_requests(text):
+    s=Session()
+    assert run(s,text=text)['state']=='collecting'
     run(s,action='select',origin='sitabuldi',destination='airport-south')
     assert run(s,text=text)['state']=='route_ready'
 
@@ -115,7 +150,7 @@ def test_reverse_missing_and_fuzzy():
     assert out['origin']=='sitabuldi' and out['destination']=='airport-south'
     s=Session();out=run(s,text='Khapri');assert out['origin'] is None
     out=run(s,text='Sitabuldi');assert out['state']=='confirm_stations'
-    s=Session();out=run(s,text='Sitaburdi');assert out['state']=='ambiguous' and out['route'] is None
+    s=Session();out=run(s,text='Sitaburdi');assert out['state']=='collecting' and out['destination']=='sitabuldi'
 
 @pytest.mark.parametrize('text',[
     'एयरपोर्ट साउथ जाना है सीताबर्डी से',
